@@ -1,0 +1,14 @@
+{
+  "name": "awtad-service",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "web-push": "4.0.0"
+  },
+  "devDependencies": {
+    "@types/web-push": "3.6.4"
+  }
+}

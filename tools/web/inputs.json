@@ -1,0 +1,13 @@
+{
+  "files": [
+    "App.tsx", "index.ts", "app.config.js", "app.json", "metro.config.js",
+    "package.json", "package-lock.json", "tsconfig.json",
+    "tools/android/withExplicitDirection.cjs",
+    "tools/web/build.mjs", "tools/web/inputs.json", "tools/web/package.mjs",
+    "tools/web/icons.mjs", "tools/web/icons.generated.js",
+    "tools/web/worker.js", "tools/web/push-worker.js"
+  ],
+  "trees": ["src", "packages", "assets"],
+  "skip": ["node_modules", "tests", "__tests__", "scripts"],
+  "exclude": "\\.md$|\\.(test|spec|native|android|ios)\\.[cm]?[jt]sx?$"
+}

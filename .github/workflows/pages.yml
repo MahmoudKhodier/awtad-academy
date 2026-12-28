@@ -1,0 +1,67 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Each job asks for only what it needs.
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26.x
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+      - run: npm ci
+      # The type check also covers the server, which has its own dependencies.
+      - run: npm --prefix server ci
+      - run: npm run typecheck
+      - run: node --test tools/pages/build.test.mjs
+      - name: Build the demo web app
+        env:
+          EXPO_PUBLIC_AWTAD_API: ''
+        run: npm run build:web -- --demo
+      - run: node tools/pages/build.mjs --out .work/gh-pages
+      - name: Verify the site
+        run: |
+          test -f .work/gh-pages/.nojekyll
+          test -s .work/gh-pages/index.html
+          test -s .work/gh-pages/app/index.html
+          test -d .work/gh-pages/app/_expo
+      # Hidden files are left out by default. The site needs .nojekyll.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .work/gh-pages
+          include-hidden-files: true
+
+  # Only this job can publish. It runs no project code.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

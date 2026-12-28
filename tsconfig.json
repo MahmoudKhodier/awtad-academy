@@ -1,0 +1,23 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "packages/**/*.ts",
+    "index.ts",
+    "App.tsx",
+    "tests/**/*.ts"
+  ],
+  "exclude": [
+    ".work",
+    "node_modules",
+    "dist",
+    "artifacts"
+  ]
+}

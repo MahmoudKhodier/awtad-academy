@@ -1,0 +1,29 @@
+{
+  "format": "awtad-academy/v1",
+  "people": [
+    {"id":"teacher-a","role":"teacher","active":true,"name":"معلّم تجريبي","nameEn":"Example teacher"},
+    {"id":"office-a","role":"coordinator","active":true,"name":"منسّق تجريبي","nameEn":"Example coordinator"},
+    {"id":"manager-a","role":"manager","active":true,"name":"مدير تجريبي","nameEn":"Example manager"}
+  ],
+  "students": [
+    {"id":"pupil-01","code":"00071","name":"طالب تجريبي","nameEn":"Example student","teacherId":"teacher-a","activity":"online","branch":"أونلاين","level":"المستوى الأول","email":"example@school.invalid","age":10},
+    {"id":"pupil-02","code":"00072","name":"طالبة تجريبية","nameEn":"Second example","teacherId":"teacher-a","activity":"online","branch":"أونلاين","level":"المستوى الثاني","email":""}
+  ],
+  "lessons": [
+    {"id":"lesson-01","teacherId":"teacher-a","studentIds":["pupil-01","pupil-02"],"activity":"online","title":"حلقة التلاوة","titleEn":"Recitation","date":"2026-11-04","time":"16:00","duration":45,"status":"complete"},
+    {"id":"lesson-02","teacherId":"teacher-a","studentIds":["pupil-01"],"activity":"online","title":"مراجعة وحفظ","titleEn":"Revision","date":"2027-01-06","time":"16:00","duration":45,"status":"scheduled"}
+  ],
+  "evaluations": [
+    {"id":"evaluation-01","lessonId":"lesson-01","studentId":"pupil-01","teacherId":"teacher-a","attendance":"present","quran":{"memorization":9,"revision":8.5,"tajweed":8,"commitment":10,"manners":10},"work":{"memorized":"الفاتحة","revised":"الإخلاص","curriculum":"المستوى الأول"},"schoolPercent":92.75,"notes":"مثال تدريبي","assignment":{"surah":1,"from":1,"to":7},"review":{"surah":112,"from":1,"to":4},"createdAt":"2026-11-04T15:00:00Z","published":true},
+    {"id":"evaluation-02","lessonId":"lesson-01","studentId":"pupil-02","teacherId":"teacher-a","attendance":"excused","notes":"","createdAt":"2026-11-04T15:05:00Z","published":true}
+  ],
+  "plan": [
+    {"id":"plan-01","studentId":"pupil-01","date":"2027-01-05","kind":"revise","passage":{"surah":112,"from":1,"to":4},"done":false}
+  ],
+  "subscriptions": [
+    {"id":"term-01","studentId":"pupil-01","activity":"online","start":"2027-01-01","end":"2027-01-31","sessions":8,"status":"active"}
+  ],
+  "availability": [
+    {"id":"opening-01","teacherId":"teacher-a","day":3,"time":"16:00","duration":120,"active":true}
+  ]
+}

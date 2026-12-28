@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#192e53">
+  <meta name="description" content="جرّب تطبيق أكاديمية أوتاد من المتصفّح، أو نزّل نسخة أندرويد أو الكمبيوتر. Try the Awtad Academy app or download it.">
+  <title>أكاديمية أوتاد · التجربة والتنزيلات</title>
+  <link rel="icon" type="image/png" href="./assets/icon-192.png">
+  <link rel="preload" as="font" type="font/ttf" href="./assets/regular.ttf" crossorigin>
+  <link rel="preload" as="font" type="font/ttf" href="./assets/bold.ttf" crossorigin>
+  <link rel="stylesheet" href="./assets/style.css">
+  <script>
+    // Runs before the first paint. The key is the app's own, so both open in the same language.
+    document.documentElement.classList.add('js')
+    try {
+      if (localStorage.getItem('awtad.lang') === 'en') {
+        document.documentElement.lang = 'en'
+        document.documentElement.dir = 'ltr'
+      }
+    } catch {}
+  </script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">[[انتقل إلى المحتوى||Skip to content]]</a>
+  <header class="mast">
+    <a class="brand" href="#top"><img src="./assets/icon-192.png" width="44" height="44" alt="">[[أكاديمية أوتاد||Awtad Academy]]</a>
+    <button id="language" type="button" lang="en">English</button>
+    <nav aria-label="[[أقسام الصفحة||Page sections]]">
+      <a href="#roles">[[جرّب الأدوار||Try a role]]</a>
+      <a href="#downloads">[[التنزيلات||Downloads]]</a>
+      <a href="#developer">[[للمطوّر||Developers]]</a>
+    </nav>
+  </header>
+  <p id="announce" class="quiet" role="status"></p>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title">[[أوتاد: القرآن والحلقات والمتابعة في تطبيق واحد||Awtad: Quran, lessons and follow-up in one app]]</h1>
+        <p class="lead">[[للأسرة والمعلّم وإدارة الأكاديمية. جرّبه الآن من المتصفّح، بلا تسجيل ولا كلمة مرور.||For families, teachers and academy staff. Try it now in your browser, with no sign-up and no password.]]</p>
+        <a class="button primary" href="./app/">[[افتح التطبيق التفاعلي الآن||Open the interactive app now]]</a>
+        <div class="others">
+          <a class="button ghost" href="https://github.com/{{repo}}/releases/latest/download/Awtad-demo.apk">[[تحميل أندرويد APK||Download Android APK]]</a>
+          <a class="button ghost" href="https://github.com/{{repo}}/releases/latest/download/Awtad-PC.zip">[[نسخة الكمبيوتر بدون إنترنت||Offline PC version]]</a>
+        </div>
+      </div>
+      {{arch}}
+    </section>
+
+    <aside class="privacy" aria-label="[[عن هذه النسخة التجريبية||About this demo]]">
+      <p><strong>[[هذا عرض تفاعلي مقترح وغير رسمي، ببيانات وهمية.||This is an unofficial interactive demo proposal with sample data.]]</strong>
+      [[ينتظر اعتماد الأكاديمية للهوية وللتشغيل الفعلي.||It awaits the academy’s official approval of the branding and of live use.]]</p>
+      <p>      [[ما تغيّره يُحفظ على جهازك فقط ولا يصل إلى الأكاديمية. لا تُدخل بيانات شخصية حقيقية.||Your changes are saved on this device only and never reach the academy. Do not enter real personal data.]]</p>
+    </aside>
+
+    <section id="roles" aria-labelledby="roles-title">
+      <h2 id="roles-title">[[من أنت؟ اختر دورك واتبع ثلاث خطوات||Who are you? Pick a role and follow three steps]]</h2>
+      <div class="tabs" role="tablist" aria-label="[[أدوار التجربة||Demo roles]]">
+        <button type="button" role="tab" id="tab-family" aria-controls="family">[[الطالب ووليّ الأمر||Student and family]]</button>
+        <button type="button" role="tab" id="tab-teacher" aria-controls="teacher">[[المعلّم||Teacher]]</button>
+        <button type="button" role="tab" id="tab-coordinator" aria-controls="coordinator">[[الإداري||Coordinator]]</button>
+        <button type="button" role="tab" id="tab-management" aria-controls="management">[[الإدارة||Management]]</button>
+        <button type="button" role="tab" id="tab-visitor" aria-controls="visitor">[[الزائر وطلب الالتحاق||Visitor and new student]]</button>
+      </div>
+
+      <section id="family" class="panel" aria-labelledby="family-title">
+        <div>
+          <h3 id="family-title">[[اقرأ وِرد اليوم وسجّل إنجازه||Read today’s portion and mark it done]]</h3>
+          <ol>
+            <li>[[افتح شاشة الحسابات واضغط <b>الطالب ووليّ الأمر</b>.||Open the account screen and choose <b>Student and family</b>.]]</li>
+            <li>[[في صفحة <b>اليوم</b> اضغط <b>افتح المصحف</b> واقرأ الآيات المحدّدة.||On <b>Today</b>, choose <b>Read Quran</b> and read the selected ayahs.]]</li>
+            <li>[[ارجع إلى <b>اليوم</b>، وافتح <b>الخطة كاملة</b>، ثم اضغط <b>تسجيل الإنجاز</b>.||Go back to <b>Today</b>, open <b>Full plan</b>, then choose <b>Mark done</b>.]]</li>
+          </ol>
+          <a class="button solid" href="./app/#login">[[جرّب هذا الدور<span class="quiet">: الطالب ووليّ الأمر</span>||Try this role<span class="quiet">: Student and family</span>]]</a>
+        </div>
+        <figure>
+          <img src="./assets/reading.webp" width="358" height="366" alt="[[وِرد الطالب في المصحف: سورة الملك مع زر الاستماع وأدوات القراءة||The student’s Quran portion: Surah Al-Mulk with listening and reading tools]]">
+          <figcaption>[[قراءة الوِرد من المصحف||Reading the daily portion]]</figcaption>
+        </figure>
+      </section>
+
+      <section id="teacher" class="panel" aria-labelledby="teacher-title">
+        <div>
+          <h3 id="teacher-title">[[سجّل الحضور وقيّم الطلاب||Take attendance and assess students]]</h3>
+          <ol>
+            <li>[[افتح شاشة الحسابات واضغط <b>المعلّم</b>.||Open the account screen and choose <b>Teacher</b>.]]</li>
+            <li>[[في حصة اليوم اضغط <b>تسجيل الحضور</b>، واختر <b>حاضر</b> لكل طالب، ثم <b>حفظ الحضور</b>.||In today’s lesson choose <b>Take attendance</b>, mark each student <b>Present</b>, then <b>Save attendance</b>.]]</li>
+            <li>[[اضغط <b>تقييم الطلاب</b>، وأدخل الدرجات من ٠ إلى ١٠، ثم <b>حفظ مسودة</b>.||Choose <b>Assess students</b>, enter scores from 0 to 10, then <b>Save draft</b>.]]</li>
+          </ol>
+          <a class="button solid" href="./app/#login">[[جرّب هذا الدور<span class="quiet">: المعلّم</span>||Try this role<span class="quiet">: Teacher</span>]]</a>
+        </div>
+        <figure>
+          <img src="./assets/teacher.webp" width="358" height="238" alt="[[بطاقة حلقة التأسيس مع زرّي تسجيل الحضور وفتح الحصة||A lesson card with buttons to take attendance and open the lesson]]">
+          <figcaption>[[حصة اليوم عند المعلّم||The teacher’s lesson for today]]</figcaption>
+        </figure>
+      </section>
+
+      <section id="coordinator" class="panel" aria-labelledby="coordinator-title">
+        <div>
+          <h3 id="coordinator-title">[[راجع طلبات الأسر وردّ عليها||Review and answer family requests]]</h3>
+          <ol>
+            <li>[[افتح شاشة الحسابات واضغط <b>الإداري</b>.||Open the account screen and choose <b>Coordinator</b>.]]</li>
+            <li>[[افتح <b>الطلبات</b> على الهاتف أو <b>طلبات الأسر</b> من القائمة الجانبية.||Open <b>Requests</b> on a phone, or <b>Family requests</b> in the side menu.]]</li>
+            <li>[[من <b>قيد المراجعة</b> اضغط <b>مراجعة الطلب</b>، واقرأ الموعد والسبب وخيارات الرد.||Under <b>Pending</b> choose <b>Review request</b> and read the time, the reason and the reply options.]]</li>
+          </ol>
+          <a class="button solid" href="./app/#login">[[جرّب هذا الدور<span class="quiet">: الإداري</span>||Try this role<span class="quiet">: Coordinator</span>]]</a>
+        </div>
+        <figure>
+          <img src="./assets/office.webp" width="358" height="383" alt="[[قائمة الطلبات قيد المراجعة وفيها طلب تغيير موعد وزر مراجعة الطلب||Pending requests showing a schedule change and a review button]]">
+          <figcaption>[[الطلبات قيد المراجعة||Requests waiting for review]]</figcaption>
+        </figure>
+      </section>
+
+      <section id="management" class="panel" aria-labelledby="management-title">
+        <div>
+          <h3 id="management-title">[[تابع الفريق والمالية||Follow staff and finance]]</h3>
+          <ol>
+            <li>[[افتح شاشة الحسابات واضغط <b>الإدارة</b>.||Open the account screen and choose <b>Management</b>.]]</li>
+            <li>[[في صفحة <b>اليوم</b> ابدأ بالعمل المكتوب فوقه <b>ابدأ هنا</b>.||On <b>Today</b>, begin with the item marked <b>Start here</b>.]]</li>
+            <li>[[افتح <b>الفريق</b> لمتابعة العمل، ثم <b>المالية</b> من القائمة الجانبية أو <b>الخدمات</b>.||Open <b>Staff</b> to follow their work, then <b>Finance</b> from the side menu or <b>Services</b>.]]</li>
+          </ol>
+          <a class="button solid" href="./app/#login">[[جرّب هذا الدور<span class="quiet">: الإدارة</span>||Try this role<span class="quiet">: Management</span>]]</a>
+        </div>
+        <figure>
+          <img src="./assets/accounts.webp" width="358" height="405" alt="[[شاشة الحسابات التجريبية الأربعة: الطالب ووليّ الأمر والمعلّم والإداري والإدارة||The four demo accounts: student and family, teacher, coordinator and management]]">
+          <figcaption>[[«الإدارة» آخر حساب في هذه الشاشة||Management is the last account on this screen]]</figcaption>
+        </figure>
+      </section>
+
+      <section id="visitor" class="panel" aria-labelledby="visitor-title">
+        <div>
+          <h3 id="visitor-title">[[قدّم طلب التحاق تجريبيًا||Try a sample application]]</h3>
+          <ol>
+            <li>[[افتح شاشة الحسابات واضغط <b>تسجيل طالب جديد</b>، ثم <b>حلقات القرآن أونلاين</b>.||Open the account screen, choose <b>New student</b>, then <b>Quran online</b>.]]</li>
+            <li>[[اضغط <b>جرّب طلب الانضمام</b>، ثم <b>املأ ببيانات تجريبية</b>.||Choose <b>Try an application</b>, then <b>Use sample details</b>.]]</li>
+            <li>[[اضغط <b>اختيار تفاصيل الطلب</b> ثم <b>راجع الطلب</b>. وافق على الشروط واضغط <b>احفظ على هذا الجهاز</b>.||Press <b>Choose request details</b>, then <b>Review request</b>. Agree to the terms and choose <b>Save on this device</b>.]]</li>
+          </ol>
+          <a class="button solid" href="./app/#login">[[جرّب هذا الدور<span class="quiet">: الزائر وطلب الالتحاق</span>||Try this role<span class="quiet">: Visitor and new student</span>]]</a>
+        </div>
+        <figure>
+          <img src="./assets/accounts.webp" width="358" height="405" alt="[[جزء من شاشة الحسابات التي يبدأ منها الزائر||Part of the account screen where a visitor starts]]">
+          <figcaption>[[«تسجيل طالب جديد» في الشاشة نفسها، فوق هذه الحسابات||New student is on the same screen, above these accounts]]</figcaption>
+        </figure>
+      </section>
+      <p class="note en" lang="en">Screenshots show the Arabic interface. The app opens in your selected language.</p>
+    </section>
+
+    <section aria-labelledby="features-title">
+      <h2 id="features-title">[[ماذا تجد في أوتاد؟||What is in Awtad?]]</h2>
+      <dl class="features">
+        <div><dt>[[المصحف والتفسير دون إنترنت||Quran and tafsir offline]]</dt>
+          <dd>[[المصحف كاملًا مع التفسير الميسّر والبحث. على الويب يعمل بعد اكتمال أول تحميل. الاستماع يحتاج إلى الإنترنت.||The full Quran with Al-Muyassar tafsir in Arabic, and search. On the web it works once the first load finishes. Listening needs internet.]]</dd></div>
+        <div><dt>[[خمس ألعاب للحفظ||Five memorization games]]</dt>
+          <dd>[[بطاقات الذاكرة، والكلمة المخفية، ورتّب الآيات، وما الآية التالية؟، واستمع وأكمل.||Memory match, Missing word, Put ayahs in order, What comes next?, and Listen and continue.]]</dd></div>
+        <div><dt>[[السبورة والوِرد اليومي||Whiteboard and daily portion]]</dt>
+          <dd>[[يكتب الطالب ويرسم على سبورة لكل آية، ويتابع خطته يومًا بيوم.||Students write and draw on a board for each ayah and follow their plan day by day.]]</dd></div>
+        <div><dt>[[الحضور وتقارير الدرجات||Attendance and graded reports]]</dt>
+          <dd>[[يسجّل المعلّم الحضور والدرجات، وينشر التقرير فتراه الأسرة.||Teachers record attendance and scores, then publish the report to the family.]]</dd></div>
+        <div><dt>[[طلبات الأسر والمالية||Family requests and finance]]</dt>
+          <dd>[[تغيير المواعيد والاعتذارات والإيصالات والرواتب. يسجّل التطبيق القرارات ولا يحوّل أموالًا.||Schedule changes, absences, receipts and payroll. The app records decisions and does not move money.]]</dd></div>
+        <div><dt>[[صلاحيات لكل دور وفرع||Access by role and branch]]</dt>
+          <dd>[[ترى كل أسرة أبناءها، وكل معلّم طلابه. وعند ربط خادم الأكاديمية يمكن حصر الإداري في فرعه.||Families see their own children and teachers their own students. With the academy’s server connected, a coordinator can be limited to one branch.]]</dd></div>
+      </dl>
+    </section>
+
+    <section id="downloads" aria-labelledby="downloads-title">
+      <h2 id="downloads-title">[[اختر النسخة المناسبة لجهازك||Choose the version for your device]]</h2>
+      <div class="cards">
+        <article>
+          <h3>[[المتصفّح وآيفون||Browser and iPhone]]</h3>
+          <p>[[لا يحتاج إلى تنزيل. على آيفون افتحه في Safari، ثم اضغط «مشاركة» و«إضافة إلى الشاشة الرئيسية». يتم تحديثه تلقائيًا.||Nothing to download. On iPhone, open it in Safari, tap Share, then Add to Home Screen. It updates itself.]]</p>
+          <a class="button solid" href="./app/">[[افتح نسخة الويب||Open the web version]]</a>
+        </article>
+        <article>
+          <h3>[[هاتف أندرويد||Android phone]]</h3>
+          <p>[[لأندرويد 7.0 أو أحدث. نزّل الملف وافتحه ثم اضغط «تثبيت». للتحديث نزّل الملف الأحدث.||For Android 7.0 or later. Download the file, open it, then tap Install. To update, download the newer file.]]</p>
+          <a class="button solid" href="https://github.com/{{repo}}/releases/latest/download/Awtad-demo.apk">[[تنزيل APK||Download APK]]</a>
+          <p class="links"><a href="https://github.com/{{repo}}/releases/latest/download/Awtad-demo.apk.sha256">[[بصمة الملف SHA-256<span class="quiet">: أندرويد</span>||SHA-256 checksum<span class="quiet">: Android</span>]]</a>
+          <a href="https://github.com/{{repo}}/releases">[[كل الإصدارات||All releases]]</a></p>
+        </article>
+        <article>
+          <h3>[[كمبيوتر بدون إنترنت||PC without internet]]</h3>
+          <p>[[فكّ ضغط الملف، ثم افتح <bdi>Awtad-demo.html</bdi> في Chrome أو Edge. لا يحتاج إلى تثبيت.||Unzip the file, then open <bdi>Awtad-demo.html</bdi> in Chrome or Edge. Nothing to install.]]</p>
+          <a class="button solid" href="https://github.com/{{repo}}/releases/latest/download/Awtad-PC.zip">[[تنزيل نسخة الكمبيوتر||Download PC version]]</a>
+          <p class="links"><a href="https://github.com/{{repo}}/releases/latest/download/Awtad-PC.zip.sha256">[[بصمة الملف SHA-256<span class="quiet">: نسخة الكمبيوتر</span>||SHA-256 checksum<span class="quiet">: PC version</span>]]</a></p>
+        </article>
+        <article>
+          <h3>[[حزمة المطوّر الكاملة||Full developer package]]</h3>
+          <p>[[المصدر والدليل المصوّر ونسخ التجربة وقوالب Excel في ملف واحد.||Source code, illustrated guide, demo builds and Excel templates in one file.]]</p>
+          <a class="button solid" href="https://github.com/{{repo}}/releases/latest/download/Awtad-handover.zip">[[تنزيل حزمة المطوّر||Download developer package]]</a>
+        </article>
+      </div>
+      <details>
+        <summary>[[كيف أتأكّد أن الملف سليم؟||How do I check a downloaded file?]]</summary>
+        <p>[[نزّل ملف البصمة، ثم شغّل الأمر الخاص بملفك على Windows داخل مجلد التنزيلات. يجب أن يطابق الناتج ما في ملف البصمة.||Download the checksum file, then run the command for your file on Windows in your downloads folder. The result must match the checksum file.]]</p>
+        <pre dir="ltr" tabindex="0"><code>certutil -hashfile Awtad-demo.apk SHA256
+certutil -hashfile Awtad-PC.zip SHA256</code></pre>
+      </details>
+    </section>
+
+    <section id="developer" aria-labelledby="developer-title">
+      <h2 id="developer-title">[[أهلًا بمطوّر الأكاديمية||Welcome, academy developer]]</h2>
+      <p>[[أوتاد مبني على Expo وReact Native، وخادمه الاختياري على Node.js وSQLite. جهّز Node.js 26 وPython 3.11 أو أحدث، ثم شغّل الأوامر بالترتيب.||Awtad is built with Expo and React Native, with an optional Node.js and SQLite server. Install Node.js 26 and Python 3.11 or later, then run these commands in order.]]</p>
+      <pre dir="ltr" tabindex="0" aria-label="[[أوامر التثبيت والفحص||Install and check commands]]"><code>git clone https://github.com/{{repo}}.git
+cd {{name}}
+npm ci
+npm --prefix server ci
+npm run typecheck
+npm test</code></pre>
+      <p>[[بعد نجاح الفحوص ابدأ بدليل استلام المصدر.||Once the checks pass, start with the source handover guide.]]</p>
+      <ul class="docs">
+        <li><a href="https://github.com/{{repo}}/blob/main/docs/source-handoff.md">[[دليل استلام المصدر||Source handover guide (Arabic)]]</a></li>
+        <li><a href="https://github.com/{{repo}}/blob/main/docs/coverage.ar.md">[[ما تغطّيه النسخة وما بقي||What is covered and what remains (Arabic)]]</a></li>
+        <li><a href="https://github.com/{{repo}}/blob/main/docs/server.md">[[الخادم والحسابات (بالإنجليزية)||Server and accounts]]</a></li>
+        <li><a href="https://github.com/{{repo}}/blob/main/docs/import.ar.md">[[استيراد بيانات الأكاديمية||Importing academy data (Arabic)]]</a></li>
+        <li><a href="https://github.com/{{repo}}/blob/main/docs/google-setup.ar.md">[[إعداد الدخول بجوجل||Google sign-in setup (Arabic)]]</a></li>
+        <li><a href="https://github.com/{{repo}}/blob/main/docs/updates.ar.md">[[نشر التحديثات||Publishing updates (Arabic)]]</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/{{repo}}">[[المشروع على GitHub||Project on GitHub]]</a>
+    <a href="#top">[[العودة إلى الأعلى||Back to top]]</a>
+  </footer>
+
+  <script>
+    const page = document.documentElement
+    const toggle = document.getElementById('language')
+    const titles = { ar: 'أكاديمية أوتاد · التجربة والتنزيلات', en: 'Awtad Academy · Demo and downloads' }
+
+    function show(lang) {
+      page.lang = lang
+      page.dir = lang === 'ar' ? 'rtl' : 'ltr'
+      document.title = titles[lang]
+      for (const item of document.querySelectorAll('[data-copy]')) item.setAttribute(item.dataset.copy, item.dataset[lang])
+      toggle.lang = lang === 'ar' ? 'en' : 'ar'
+      toggle.textContent = lang === 'ar' ? 'English' : 'العربية'
+    }
+    show(page.lang)
+    toggle.addEventListener('click', () => {
+      const lang = page.lang === 'ar' ? 'en' : 'ar'
+      show(lang)
+      document.getElementById('announce').textContent = lang === 'ar' ? 'الصفحة الآن بالعربية' : 'The page is now in English'
+      try { localStorage.setItem('awtad.lang', lang) } catch {}
+    })
+
+    // Without JavaScript every role stays visible as a plain section.
+    const tabs = [...document.querySelectorAll('[role=tab]')]
+    const roleTab = id => tabs.find(tab => tab.getAttribute('aria-controls') === id)
+    function choose(tab) {
+      for (const item of tabs) {
+        const on = item === tab
+        item.setAttribute('aria-selected', on)
+        item.tabIndex = on ? 0 : -1
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !on
+      }
+    }
+    // Keep the role when the visitor reloads or comes back from the app. The address wins so a link
+    // can open a role. Storage covers an address that has moved on to another section.
+    function pick(tab) {
+      choose(tab)
+      const role = tab.getAttribute('aria-controls')
+      try { sessionStorage.setItem('awtad.showcase.role', role) } catch {}
+      history.replaceState(history.state, '', '#' + role)
+    }
+    function savedTab() {
+      try { return roleTab(sessionStorage.getItem('awtad.showcase.role')) } catch {}
+    }
+    window.addEventListener('hashchange', () => {
+      const tab = roleTab(location.hash.slice(1))
+      if (tab) pick(tab)
+    })
+    for (const tab of tabs) {
+      const panel = document.getElementById(tab.getAttribute('aria-controls'))
+      panel.setAttribute('role', 'tabpanel')
+      panel.setAttribute('aria-labelledby', tab.id)
+      panel.tabIndex = 0
+      tab.addEventListener('click', () => pick(tab))
+      tab.addEventListener('keydown', event => {
+        const forward = page.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+        const back = page.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+        const at = tabs.indexOf(tab)
+        const next = { [forward]: at + 1, [back]: at - 1, Home: 0, End: -1 }[event.key]
+        if (next === undefined || event.ctrlKey || event.altKey || event.metaKey) return
+        event.preventDefault()
+        const target = tabs.at(next % tabs.length)
+        pick(target)
+        target.focus()
+      })
+    }
+    const linked = roleTab(location.hash.slice(1))
+    if (linked) pick(linked)
+    else choose(savedTab() ?? tabs[0])
+  </script>
+</body>
+</html>
