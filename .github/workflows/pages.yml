@@ -38,6 +38,12 @@ jobs:
         env:
           EXPO_PUBLIC_AWTAD_API: ''
         run: npm run build:web -- --demo
+      - name: Fetch showcase video from latest release (optional)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p artifacts
+          gh release download --repo "${{ github.repository }}" --pattern "Awtad-Showcase.mp4" --dir artifacts --clobber || true
       - run: node tools/pages/build.mjs --out .work/gh-pages
       - name: Verify the site
         run: |

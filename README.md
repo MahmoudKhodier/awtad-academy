@@ -4,11 +4,36 @@
 | --- | --- |
 | صفحة العرض والتنزيلات · Showcase and downloads | <https://mahmoudkhodier.github.io/awtad-academy/> |
 | تطبيق الويب المباشر · Live web app (PWA) | <https://mahmoudkhodier.github.io/awtad-academy/app/> |
-| أحدث إصدار: أندرويد APK، ونسخة الكمبيوتر دون إنترنت، وحزمة المطوّر · Latest release: Android APK, offline PC ZIP, developer handover ZIP | <https://github.com/MahmoudKhodier/awtad-academy/releases/latest> |
+| الفيديو التعريفي · Showcase video (0:55 HD) | <https://mahmoudkhodier.github.io/awtad-academy/#video> |
+| أحدث إصدار: أندرويد APK، ونسخة الكمبيوتر دون إنترنت، وحزمة المطوّر، والفيديو · Latest release: Android APK, offline PC ZIP, developer handover ZIP & video | <https://github.com/MahmoudKhodier/awtad-academy/releases/latest> |
 
 [English quick start](#english-quick-start)
 
 تطبيق عربي وإنجليزي للأسرة والمعلّمين وإدارة الأكاديمية، مبني على Expo وReact Native لأندرويد والويب وiOS. تعمل التجربة محليًا. تحتاج الحسابات المشتركة بين الأجهزة إلى خادم Node.js بقاعدة SQLite لمدرسة واحدة.
+
+## الفيديو التعريفي · Showcase Video
+
+[![أكاديمية أوتاد — الفيديو التعريفي (0:55 HD)](docs/media/showcase-poster.webp)](https://mahmoudkhodier.github.io/awtad-academy/#video)
+
+[▶ شاهد الفيديو مباشرة على البوابة (1080p) · Watch online](https://mahmoudkhodier.github.io/awtad-academy/#video) · [⬇ تحميل الفيديو MP4 (20.2 MB)](https://github.com/MahmoudKhodier/awtad-academy/releases/latest/download/Awtad-Showcase.mp4)
+
+## لقطات من التطبيق · Screenshots
+
+### الطالب والمصحف وألعاب الحفظ (الموبايل)
+
+| المصحف الشريف أوفلاين | التفسير الميسّر أوفلاين | ألعاب الحفظ التفاعلية | تقرير الحلقة للأسرة (96%) |
+| :---: | :---: | :---: | :---: |
+| ![المصحف الشريف](docs/media/mushaf.webp) | ![التفسير الميسر](docs/media/tafsir.webp) | ![ألعاب الحفظ](docs/media/games.webp) | ![تقرير الحلقة](docs/media/family-report.webp) |
+
+### المعلّم والإدارة والنسخة الإنجليزية (الكمبيوتر والويب)
+
+| تسجيل الحضور والدرجات (المعلّم) | مراجعة طلبات الأسر (الإداري) |
+| :---: | :---: |
+| ![تقييم المعلّم](docs/media/teacher-grading.webp) | ![طلبات الأسر](docs/media/office-requests.webp) |
+
+| متابعة المالية والميزانية (الإدارة) | واجهة إنجليزية كاملة (AR / EN) |
+| :---: | :---: |
+| ![المالية](docs/media/admin-finance.webp) | ![الواجهة الإنجليزية](docs/media/bilingual.webp) |
 
 ## استلام الحزمة
 

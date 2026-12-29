@@ -71,6 +71,12 @@ html:not(.js) :is(#language, .tabs) { display: none }
 .privacy p { color: #2d4262 }
 .privacy p + p { margin-top: .3rem }
 
+.video-box { padding: clamp(1.25rem, 3.5vw, 2rem); border: 1px solid var(--line); border-radius: 1.2rem; background: #fff }
+.video-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .9rem 1.5rem; margin-bottom: 1.1rem }
+.video-head p { margin-top: .35rem; max-width: 44em }
+.poster-link { display: block; border-radius: .9rem; overflow: hidden }
+.reel { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: .9rem; background: var(--navy); box-shadow: 0 12px 32px -12px #192e5366 }
+
 .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin-top: 1.2rem }
 .tabs button { min-height: 56px; padding-inline: .5rem }
 [aria-selected=true] { background: var(--emerald); border-color: var(--emerald); color: #fff }

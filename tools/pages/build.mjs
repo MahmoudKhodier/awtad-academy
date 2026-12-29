@@ -14,6 +14,7 @@ const assets = {
   'OFL.txt': font + 'LICENSE_FONT',
   'icon-192.png': 'assets/icon-192.png',
   'style.css': 'tools/pages/style.css',
+  'showcase-poster.webp': 'docs/media/showcase-poster.webp',
   ...Object.fromEntries(['accounts', 'reading', 'teacher', 'office']
     .map(name => [name + '.webp', 'tools/guide/images/' + name + '.webp'])),
 }
@@ -69,16 +70,24 @@ export function buildPages(args) {
     throw Error('Refusing to replace ' + out + ', which is not an earlier Pages build')
   }
 
+  const videoSource = join(root, 'artifacts/Awtad-Showcase.mp4')
+  const hasVideo = lstatSync(videoSource, { throwIfNoEntry: false })?.isFile() ?? false
+  const video = hasVideo
+    ? '<video class="reel" controls playsinline preload="metadata" poster="./assets/showcase-poster.webp" src="./assets/Awtad-Showcase.mp4"></video>'
+    : `<a class="poster-link" href="https://github.com/${values.repo}/releases/latest/download/Awtad-Showcase.mp4"><img class="reel" src="./assets/showcase-poster.webp" width="1280" height="720" alt="أكاديمية أوتاد — الفيديو التعريفي · Awtad Academy showcase video"></a>`
+
   const html = render(readFileSync(join(here, 'template.html'), 'utf8'), {
     repo: values.repo,
     name: values.repo.split('/')[1],
     arch: readFileSync(join(root, 'tools/guide/arch.svg'), 'utf8'),
+    video,
   })
   const stage = out + '.partial-' + process.pid
   try {
     mkdirSync(join(stage, 'assets'), { recursive: true })
     cpSync(dist, join(stage, 'app'), { recursive: true })
     for (const [name, source] of Object.entries(assets)) writeFileSync(join(stage, 'assets', name), readFileSync(join(root, source)))
+    if (hasVideo) cpSync(videoSource, join(stage, 'assets/Awtad-Showcase.mp4'))
     writeFileSync(join(stage, 'index.html'), html)
     // Without this file GitHub Pages runs Jekyll, which drops app/_expo.
     writeFileSync(join(stage, '.nojekyll'), '')
