@@ -15,6 +15,9 @@ const { TeacherScreen } = require('./index.tsx')
 const { emptyAcademy } = require('../core/seed.ts')
 const { today, plusDays } = require('../core/time.ts')
 
+// Today hides a class once it ends, so hold the clock at 10:00 in Cairo, before the 12:00 lesson.
+test.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-11-21T08:00:00Z') })
+
 const actor = { id: 't', role: 'teacher', name: 'Demo', studentIds: ['s1', 's2'] }
 const lesson = { id: 'l', teacherId: actor.id, studentIds: actor.studentIds, title: 'حلقة', titleEn: 'Class',
   date: today(), time: '12:00', duration: 30, status: 'scheduled', activity: 'online' }

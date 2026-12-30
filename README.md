@@ -157,9 +157,11 @@ npm run export:ios
 
 ## الملكية وحقوق المحتوى
 
+كود المشروع متاح برخصة [MIT](LICENSE)، فيمكنك استخدامه وتعديله ونشره مع الإبقاء على إشعار الحقوق ونص الرخصة. لا تشمل الرخصة اسم الأكاديمية وهويتها ومحتواها ولا المواد والمكتبات الخارجية الموضّحة أدناه.
+
 هذا عرض تجريبي مقترح وغير رسمي، وليس إصدارًا معتمدًا من أكاديمية أوتاد. اسم الأكاديمية وهويتها ومحتواها ملك لها، ويحتاج استخدامها في إصدار عام إلى موافقتها الرسمية. الأيقونات والرسوم في هذه النسخة مقترحة لحين الاعتماد.
 
-يخضع نص المصحف والتفسير والتلاوات والخطوط والمكتبات البرمجية لشروط أصحابها. راجع [مصادر المحتوى ومتطلبات النشر](docs/content-sources.ar.md) قبل إعادة النشر أو الإطلاق. لا يتضمّن المستودع ملف رخصة عامة للمشروع نفسه.
+يخضع نص المصحف والتفسير والتلاوات والخطوط والمكتبات البرمجية لشروط أصحابها. راجع [مصادر المحتوى ومتطلبات النشر](docs/content-sources.ar.md) قبل إعادة النشر أو الإطلاق.
 
 ## English quick start
 
@@ -190,6 +192,8 @@ Leave `EXPO_PUBLIC_AWTAD_API` unset for the demo. Set it to the school server's 
 
 ### Ownership and third-party content
 
-This is an unofficial demo proposal, not a release approved by Awtad Academy. The academy's name, branding and content belong to the academy, and public use needs its official approval. The Quran text, tafsir, recitations, fonts and libraries keep their owners' terms. Read [content sources and publishing requirements](docs/content-sources.ar.md) (Arabic) before you republish or launch. The repository has no licence file for the project itself.
+The project's own code is available under the [MIT License](LICENSE). You may use, change and share it if you keep the copyright and licence notice. The licence does not cover the academy's name, branding and content, or the third-party material listed below.
+
+This is an unofficial demo proposal, not a release approved by Awtad Academy. The academy's name, branding and content belong to the academy, and public use needs its official approval. The Quran text, tafsir, recitations, fonts and libraries keep their owners' terms. Read [content sources and publishing requirements](docs/content-sources.ar.md) (Arabic) before you republish or launch.
 
 Read next: [source handover](docs/source-handoff.md) (Arabic), [feature coverage and open decisions](docs/coverage.ar.md) (Arabic), [server](docs/server.md), [web releases](docs/web.md) and [data import](docs/import.ar.md) (Arabic).
