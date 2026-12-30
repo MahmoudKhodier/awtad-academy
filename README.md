@@ -80,6 +80,10 @@ cd /d "C:\path\to\awtad-academy"
 set "EXPO_NO_DOTENV=1" && set "EXPO_PUBLIC_AWTAD_API=" && npm run web
 ```
 
+### اعتماديات مثبّتة لأسباب أمنية
+
+يثبّت قسم `overrides` في [package.json](package.json) إصدارات مصلّحة من أدوات بناء Expo 54، فتكون نتيجة `npm audit` صفرًا دون ترقية Expo. حزمتان محليتان جزء من ذلك: [no-css-select](packages/no-css-select/index.js) بديل لمكتبة لا يستخدمها التطبيق، و[tar-for-expo](packages/tar-for-expo/index.js) تصل Expo CLI بالإصدار الآمن من `tar`. عند ترقية Expo، احذف القسم والحزمتين ثم أعد `npm install` و`npm audit`، ولا تُبقِ إلا ما يلزم.
+
 ## بناء نسخة تجريبية
 
 ### الويب والملف المستقل

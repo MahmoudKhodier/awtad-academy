@@ -1,0 +1,8 @@
+{
+  "name": "tar",
+  "version": "99.0.0",
+  "description": "Gives Expo CLI 54 the tar 7 stream call it uses, on top of the maintained tar 8.",
+  "private": true,
+  "license": "MIT-0",
+  "main": "index.js"
+}
