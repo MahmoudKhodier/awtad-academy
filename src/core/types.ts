@@ -2,7 +2,7 @@ export type Lang = 'ar' | 'en'
 export type Role = 'visitor' | 'parent' | 'teacher' | 'coordinator' | 'manager'
 export type Activity = 'online'|'onsite'|'football'|'camp'|'course'|'nursery'
 export type RouteName =
-  'home'|'programs'|'program'|'register'|'registered'|'login'|'privacy'|'refund'|'contact'|'about'|'help'|'search'|
+  'home'|'programs'|'program'|'register'|'registered'|'login'|'activate'|'privacy'|'refund'|'contact'|'about'|'help'|'search'|
   'today'|'schedule'|'lesson'|'excuse'|'change'|'plan'|'reports'|'report'|'family'|'profile'|'link'|'email'|
   'learning'|'notices'|'subscriptions'|'request'|'attendance'|'roster'|'evaluate'|'work'|'requests'|'enrollments'|'oversight'|'staff'|'settings'|'createSession'|'student'|'staffReport'|
   'payments'|'payroll'|'finance'|'messages'|'library'|'faculty'|'availability'|'quality'|'tools'|'rules'|'archive'
@@ -65,7 +65,7 @@ export type Notice={termMessage?:TermMessage; id:string; studentId:string; title
 export type WorkEntry = {id:string;staffId:string; date:string; title:string; body:string; completed:boolean; createdAt:string}
 export type ProgressEntry = {id:string;studentId:string;type:'read'|'quiz'|'review';label:string;score?:number;createdAt:string}
 export type Subscription={id:string;studentId:string;activity:Activity;start:string;end:string;sessions:number;status:'active'|'paused'|'expired'}
-export type FeatureKind = 'groupApplicant'|'zoomClarification'|'workMinutes'|'teacherRequirement'|'teacherReview'|'postponement'|'tuition'|'bookingFees'|'payRate'|'payWallet'|'expenseTemplate'|'ownerSnapshot'|'usdQuote'|'studentTransfer'|'transferSplit'|'splitReview'|'teacherCoordinator'|
+export type FeatureKind = 'balance'|'groupApplicant'|'zoomClarification'|'workMinutes'|'teacherRequirement'|'teacherReview'|'postponement'|'tuition'|'bookingFees'|'payRate'|'payWallet'|'expenseTemplate'|'ownerSnapshot'|'usdQuote'|'studentTransfer'|'transferSplit'|'splitReview'|'teacherCoordinator'|
   'receipt'|'expense'|'salary'|'budget'|'paymentMethod'|'message'|'ack'|'template'|'resource'|'trainingPhoto'|'shared'|'completion'|'faculty'|'slot'|'quality'|'points'|'rating'|'reminder'|'monthly'|'nomination'|'archive'
 export type Entry = {id:string;kind:FeatureKind;authorId:string;studentId?:string;staffId?:string;recipientId?:string;createdAt:string;updatedAt?:string;fields:Record<string,string>}
 /** Read-only totals on a guardian's snapshot. Receipt evidence stays with its author and the office. */
@@ -88,6 +88,7 @@ export interface ScreenProps {
  push?:import('../push/client').PushRequest
  guardian?:import('../guardians/client').GuardianRequest
  integration?:import('../integrations/client').IntegrationRequest
+ accounts?:import('../onboarding/client').AccountsRequest
  readLibraryFile?:(entryId:string,fileKey:string)=>Promise<string|undefined>;
  lang:Lang; t:T; route:Route; go:(name:RouteName, params?:Omit<Route,'name'>)=>void; back:()=>void;
  data:Academy; actor:Actor; student:Student|undefined; save:Save; busy:boolean; demo:boolean;

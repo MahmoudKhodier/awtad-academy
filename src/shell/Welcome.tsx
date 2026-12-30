@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react'
 import {AppState,View,Platform} from 'react-native'
-import {ArrowLeft,ArrowRight,BookOpen,Building2,CalendarCheck,ChevronLeft,ChevronRight,GraduationCap,LogIn,MessagesSquare,ShieldCheck,UserRoundPlus,UsersRound} from 'lucide-react-native'
+import {ArrowLeft,ArrowRight,BookOpen,Building2,CalendarCheck,ChevronLeft,ChevronRight,GraduationCap,KeyRound,LogIn,MessagesSquare,ShieldCheck,UserRoundPlus,UsersRound} from 'lucide-react-native'
 import {Card,Choice,Button,Empty,Field,Line,NoticeBox,Row,Section,Split,Stack,Tag,Tile,Touch,Txt,c,useLayout} from '../ui'
 import {LessonArt} from '../ui/Art'
 import {roleLabels,rootFor} from '../core/navigation'
@@ -137,8 +137,8 @@ export function Login(p:Auth){
        {googleWeb&&<Choice disabled={optionalPaused} selected={method==='google'} label="Google" onPress={()=>choose('google')}/>}
      </Row>}
      {primary&&s.googleLogin&&!googleWeb&&<Txt size={14} color={c.muted}>{t('للدخول بحساب Google، افتح موقع الأكاديمية في المتصفح.','For Google sign-in, open the academy website in your browser.')}</Txt>}
-     {primary&&method==='password'&&<Txt size={14} color={c.muted}>{t('استخدم رمز الحساب من الأكاديمية. إذا كنت طالبًا، اطلب المساعدة من وليّ أمرك.','Use the account code from the academy. Students can ask a parent for help.')}</Txt>}
-     <Field label={method==='password'?t('رمز الحساب','Account code'):t('رمز الطالب','Student code')} value={code} onChangeText={method==='password'?setAccountCode:setStudentCode} autoCapitalize="none" autoCorrect={false} maxLength={96} editable={!busy&&!sent}/>
+     {primary&&method==='password'&&<Txt size={14} color={c.muted}>{t('اكتب رقم الموبايل المسجّل في الأكاديمية أو رمز الحساب. إذا كنت طالبًا، اطلب المساعدة من وليّ أمرك.','Use the mobile number registered with the academy, or your account code. Students can ask a parent for help.')}</Txt>}
+     <Field label={method==='password'?t('رقم الموبايل أو رمز الحساب','Mobile or account code'):t('رمز الطالب','Student code')} value={code} onChangeText={method==='password'?setAccountCode:setStudentCode} autoCapitalize="none" autoCorrect={false} maxLength={96} editable={!busy&&!sent}/>
      {method==='password'&&<Field label={t('كلمة المرور','Password')} value={password} onChangeText={setPassword} autoCapitalize="none" autoCorrect={false} secureTextEntry editable={!busy} onSubmitEditing={signIn} enterKeyHint="done"/>}
      {method==='email'&&<>
       <Field label={t('بريد وليّ الأمر المعتمد','Verified guardian email')} value={email} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} onChangeText={setEmail} editable={!busy&&!sent}/>
@@ -151,6 +151,7 @@ export function Login(p:Auth){
      {!!error&&<NoticeBox text={error} tone="error"/>}
      {method==='google'?<GoogleGuardianLogin lang={lang} demo={demo} enabled={googleWeb} busy={signInDisabled} code={digits(code)} begin={s.beginGoogle} verify={s.signInGoogle}/>:
       <Button icon={LogIn} label={method==='email'&&!sent?t('إرسال رمز لهذا البريد','Send code to this email'):t('تسجيل الدخول','Sign in')} onPress={signIn} disabled={signInDisabled}/>}
+     <Button variant="text" disabled={busy} icon={KeyRound} label={t('أول مرة أو نسيت كلمة المرور؟ تفعيل حساب','First time or forgot your password? Activate account')} onPress={()=>go('activate')}/>
     </Card>}
     <Card gap={5}>
      {!demo&&<><Tile icon={UserRoundPlus} accent="lessons" title={t('تسجيل طالب جديد','New student')} detail={t('اختيار نشاط وطلب الالتحاق','Browse programs and apply')} onPress={()=>go('programs')}/><Line/></>}

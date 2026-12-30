@@ -29,6 +29,7 @@ function service(p:ScreenProps,name:RouteName) {
  return {route,title:office?p.t('البحث عن موعد شاغر','Find openings'):label(p.t,name)}
 }
 const keywords:Partial<Record<RouteName,string>>={
+ activate:'تفعيل كود دعوة أول مرة activation invite code',
  login:'دخول حساب سجل جوجل مستخدم استعادة نسيت كلمه المرور google gmail sign in login forgotten password account',
  programs:'تسجيل طالب جديد الالتحاق الأنشطة التقديم حجز تجربة register enrol apply programs activities',
  settings:'تحديث تحديثات لغة الخط الاشعارات تنزيل تحديث تلقائي نسخة update updates version language settings',
@@ -54,6 +55,8 @@ function secondaryServices({actor,t}:ScreenProps):Hit[]{
    result.push({route:{name:'requests',sub:'postponements'},title:t('التأجيلات والتعويض','Postponements & makeups'),keywords:'تأجيل اضطراري emergency'})
  }
  if(actor.role==='manager'){
+   result.push({route:{name:'staff',sub:'accounts'},title:t('الحسابات والدعوات','Accounts and invitations'),keywords:'دخول كلمة مرور ولي أمر دعوة واتساب تفعيل كود حساب password invite login whatsapp'})
+   result.push({route:{name:'staff',sub:'import'},title:t('إضافة من Excel','Add from Excel'),keywords:'اكسل اكسيل استيراد رفع ملف شيت نقل طلاب أرصدة import spreadsheet upload students'})
    result.push({route:{name:'tools',sub:'connections'},title:t('ربط Zoom وجداول Google','Zoom and Google Sheets'),keywords:'زوم روابط الاجتماع شيت تقارير الحضور meeting links google sheets'})
    result.push({route:{name:'staff',sub:'requirements'},title:t('تحديث بيانات المعلمين','Teacher updates'),keywords:'تاريخ الميلاد المواعيد المتاحة availability birthday'})
  }

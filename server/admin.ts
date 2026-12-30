@@ -3,12 +3,17 @@ import { isAbsolute } from 'node:path'
 import { backupSchool, inspectBackup } from './backup.ts'
 import { Writable } from 'node:stream'
 import { linkGuardian, provision, resetPassword, setEnabled, unlink } from './auth.ts'
+import { issueInvite, startManager } from './accounts.ts'
+import { groupCode } from '../src/onboarding/activation.ts'
+import { phoneKey } from '../src/onboarding/columns.ts'
 import { ApiError, check } from './errors.ts'
 import { setGuardianEmail } from './email.ts'
 import { databasePath, Store } from './store.ts'
 import { id, loginRole } from './validation.ts'
 
 const usage = `Usage:
+  admin.ts start "Manager name" PHONE_OR_CODE
+  admin.ts invite ID
   admin.ts provision ROLE ID CODE "Display name" [STUDENT_ID ...]
   admin.ts password ID
   admin.ts enable ID
@@ -19,6 +24,8 @@ const usage = `Usage:
   admin.ts remove-email PARENT_ID
   admin.ts backup NEW_ABSOLUTE_PATH
   admin.ts verify-backup BACKUP_ABSOLUTE_PATH
+start creates a new school or adds a manager to one. start and invite print a one-time activation code.
+The manager then adds everyone else inside the app.
 Passwords and verified guardian addresses come from a hidden prompt or a single line on stdin.`
 
 async function hiddenInput(label = 'password'): Promise<string> {
@@ -46,6 +53,12 @@ async function hiddenInput(label = 'password'): Promise<string> {
   }
 }
 
+function showInvite({login, secret, expires}: {login: string, secret: string, expires: string}) {
+  console.log('Sign-in code: ' + login)
+  console.log('Activation code: ' + groupCode(secret))
+  console.log('Open Activate account in the app before ' + expires.slice(0, 10) + ' and choose a password.')
+}
+
 async function main([action, ...args]: string[]) {
   if (action === 'verify-backup') {
     check(args.length === 1 && isAbsolute(args[0]), usage)
@@ -58,6 +71,16 @@ async function main([action, ...args]: string[]) {
       const result = await backupSchool(store, args[0])
       console.log('Backup completed and checked.', JSON.stringify(result))
     } finally { store.close() }
+    return
+  } else if (action === 'start') {
+    check(args.length === 2 && args.every(Boolean), usage)
+    const store = new Store(databasePath(), {create:true})
+    try { showInvite(startManager(store, args[0].trim(), phoneKey(args[1]) ?? args[1].trim())) } finally { store.close() }
+    return
+  } else if (action === 'invite') {
+    check(args.length === 1 && id(args[0]), usage)
+    const store = new Store(databasePath())
+    try { showInvite(store.transaction(() => issueInvite(store, args[0], store.read(), null))) } finally { store.close() }
     return
   } else if (action === 'provision') {
     const [role, account, code, name, ...studentIds] = args

@@ -75,6 +75,7 @@ export { default as EyeOff } from 'lucide-react-native/dist/esm/icons/eye-off.js
 export { default as File } from 'lucide-react-native/dist/esm/icons/file.js';
 export { default as FileCheck2 } from 'lucide-react-native/dist/esm/icons/file-check-2.js';
 export { default as FilePenLine } from 'lucide-react-native/dist/esm/icons/file-pen-line.js';
+export { default as FileSpreadsheet } from 'lucide-react-native/dist/esm/icons/file-spreadsheet.js';
 export { default as FileText } from 'lucide-react-native/dist/esm/icons/file-text.js';
 export { default as FileUp } from 'lucide-react-native/dist/esm/icons/file-up.js';
 export { default as Files } from 'lucide-react-native/dist/esm/icons/files.js';
@@ -92,6 +93,7 @@ export { default as House } from 'lucide-react-native/dist/esm/icons/house.js';
 export { default as ImagePlus } from 'lucide-react-native/dist/esm/icons/image-plus.js';
 export { default as Inbox } from 'lucide-react-native/dist/esm/icons/inbox.js';
 export { default as Info } from 'lucide-react-native/dist/esm/icons/info.js';
+export { default as KeyRound } from 'lucide-react-native/dist/esm/icons/key-round.js';
 export { default as Landmark } from 'lucide-react-native/dist/esm/icons/landmark.js';
 export { default as Languages } from 'lucide-react-native/dist/esm/icons/languages.js';
 export { default as LayoutGrid } from 'lucide-react-native/dist/esm/icons/layout-grid.js';

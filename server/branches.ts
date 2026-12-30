@@ -109,7 +109,7 @@ export function branchData(actor: Actor, data: Academy, branch: string): Academy
       case 'postponement': return postponements.canRead({...actor,branchScope:branch}, e, data)
       case 'workMinutes': return !e.studentId && e.staffId === actor.id && e.fields.branch === branch
       case 'teacherCoordinator': return !e.studentId && e.fields.coordinatorId === actor.id
-      case 'tuition': case 'bookingFees': return !!e.studentId
+      case 'tuition': case 'bookingFees': case 'balance': return !!e.studentId
       case 'payRate': case 'payWallet': case 'salary': return !e.studentId && e.staffId === actor.id
       case 'paymentMethod': case 'slot': return !e.studentId
       default: return false
@@ -143,7 +143,7 @@ export function checkBranchChanges(actor: Actor, branch: string, before: Academy
     allow(next[collection].some(matches))
     // A shared copy would require looking up a school-wide library source.
     if (collection === 'entries') {
-      allow(['message','monthly','nomination','receipt','salary','payWallet','studentTransfer','tuition','workMinutes','postponement','groupApplicant'].includes(record.kind))
+      allow(['message','monthly','nomination','receipt','salary','payWallet','studentTransfer','tuition','workMinutes','postponement','groupApplicant','balance'].includes(record.kind))
       if (record.kind === 'receipt' && record.fields.status === 'approved') {
         // Use only the stored pending receipt. A caller cannot submit guessed files
         // or amounts to compare against another branch's records.

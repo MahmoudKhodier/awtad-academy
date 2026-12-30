@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { UserPlus } from 'lucide-react-native'
+import { FileSpreadsheet, KeyRound, UserPlus } from 'lucide-react-native'
 import type { Student } from '../core/types'
 import { nextClasses, today, uid } from '../core/time'
 import { Button, Card, Choice, Field, NoticeBox, Row, Stack, Tag, Txt } from '../ui'
@@ -11,6 +11,7 @@ import { byTime, digits, saveStudent, type PauseOnMove } from './rules'
 import { Transfer } from '../transfers/Transfer'
 import { Responsibilities } from '../transfers/Responsibilities'
 import { canRead } from '../transfers/model'
+import { OfficeBalance } from '../balance/Office'
 import { Subscriptions, TermStatus } from './subscriptions'
 
 export function nextStudentCode() { return uid('S').replace(/[^a-z0-9]/gi,'').slice(-9).toUpperCase() }
@@ -47,7 +48,8 @@ export function Roster(p:P) {
   if (adding) return <StudentForm p={p} close={() => setAdding(false)}/>
   return <Card>
     <Row wrap><Stack style={flex}><Title>{t('الطلاب','Students')} · {items.length}</Title></Stack>
-      <Button label={t('إضافة طالب','Add student')} icon={UserPlus} onPress={() => setAdding(true)}/></Row>
+      <Button label={t('إضافة طالب','Add student')} icon={UserPlus} onPress={() => setAdding(true)}/>
+      {p.actor.role==='manager' && <Button variant="outline" label={t('إضافة من Excel','Add from Excel')} icon={FileSpreadsheet} onPress={() => go('staff',{sub:'import'})}/>}</Row>
     {(p.actor.role==='coordinator' || transfers.size>0 || movesOnly) && <Row wrap>
       {p.actor.role==='coordinator' && <Button variant="outline" label={t('المعلمون والطلاب تحت إشرافي','Teachers and students I supervise')}
         onPress={()=>go('roster',{sub:'responsibilities'})}/>}
@@ -145,7 +147,7 @@ function StudentForm({p,student,close}:{p:P;student?:Student;close:()=>void}) {
       <Button disabled={busy || !!open && !confirmed} label={moving ? t('حفظ ونقل الطالب','Save and transfer') : t('حفظ الطالب','Save student')} onPress={submit}/>
       <Button disabled={busy} variant="outline" label={t('إلغاء','Cancel')} onPress={close}/>
     </Row>
-    {!base && <Hint>{t('ينشئ ملفًا دراسيًا فقط. يُمنح الوصول للأسرة بشكل منفصل.', 'This creates a student record only. Family access is managed separately.')}</Hint>}
+    {!base && <Hint>{t('ينشئ ملفًا دراسيًا فقط. بعد الحفظ، يضيف المدير حساب ولي الأمر من ملف الطالب.', 'This creates a student record only. After saving, a manager can add the family account from the student profile.')}</Hint>}
   </Card>
 }
 
@@ -179,6 +181,7 @@ export function StudentScreen(p:P) {
     {tab === 'profile' && <Card>
       <Facts items={[[t('الهاتف','Phone'),s.phone],[t('البريد','Email'),s.email],[t('العمر','Age'),s.age],
         [t('المستوى','Level'),s.level],[t('الفرع','Branch'),s.branch],[t('المعلم','Teacher'),staffName(p,s.teacherId)]]}/>
+      {p.actor.role === 'manager' && <Row><Button variant="soft" icon={KeyRound} label={t('حساب ولي الأمر والدعوة','Family account and invitation')} onPress={() => go('staff',{sub:'accounts',id:s.id})}/></Row>}
       {p.actor.role === 'manager' && data.entries.some(e => e.kind === 'trainingPhoto' && e.studentId === s.id && !e.fields.withdrawn) &&
         <Button variant="soft" label={t('صور التمارين','Training photos')} onPress={() => go('student',{id:s.id,sub:'photos'})}/>}
       <Title>{t('أقرب الحصص','Upcoming lessons')}</Title>
@@ -187,7 +190,7 @@ export function StudentScreen(p:P) {
       <Button label={t('جدولة حصة للطالب','Schedule a lesson')} onPress={() => go('createSession',{id:s.id})}/>
     </Card>}
     {tab === 'transfer' && <Transfer p={p} student={s}/>}
-    {tab === 'subscription' && <Subscriptions p={p} student={s}/>}
+    {tab === 'subscription' && <><Subscriptions p={p} student={s}/><OfficeBalance key={s.id} p={p} studentId={s.id}/></>}
     {tab === 'lessons' && <Card><Rows p={p} items={[...lessons].reverse()} empty={t('لا توجد حصص','No lessons')}
       render={l => <LessonRow p={p} lesson={l}/>}/></Card>}
     {tab === 'history' && <Card><Rows p={p} items={history} empty={t('لا يوجد حضور مسجل','No attendance recorded')}

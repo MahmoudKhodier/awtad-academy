@@ -3,6 +3,7 @@ import {NoticeBox} from '../ui'
 import {FinanceContext,type FinanceProps} from './common'
 import {otherTuition} from '../billing/model'
 import {financeRows} from './model'
+import {canReadBalance} from '../balance/model'
 import {withBookingView} from '../requests/booking'
 import {Parents, Reviews} from './payments'
 import {Payroll} from './payroll'
@@ -26,6 +27,7 @@ export function FinanceScreen(props: FinanceProps) {
   }
   const payments=route.name==='payments'
   if (payments) {
+    for (const e of data.entries) if (canReadBalance(actor,e,data)) entries.push(e)
     const teachers=new Set(data.students.filter(s=>actor.studentIds.includes(s.id) &&
       (actor.branchScope===undefined || actor.branchScope===s.branch)).map(s=>s.teacherId))
     for (const e of data.entries) if (e.kind==='slot' && e.fields.active==='1' && !e.studentId && !e.recipientId &&

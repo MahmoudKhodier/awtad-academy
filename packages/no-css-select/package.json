@@ -1,0 +1,8 @@
+{
+  "name": "css-select",
+  "version": "99.0.0",
+  "description": "Stands in for css-select, which react-native-svg only needs for CSS inside SVG files. The app has none.",
+  "private": true,
+  "license": "MIT-0",
+  "main": "index.js"
+}

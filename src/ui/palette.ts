@@ -22,7 +22,7 @@ export const accents = {
 export type Accent=keyof typeof accents
 const routeAccents: Record<RouteName,Accent> = {
   home:'home', programs:'lessons', program:'quran', register:'lessons', registered:'quran',
-  login:'people', privacy:'services', refund:'money', contact:'messages', about:'home',
+  login:'people', activate:'people', privacy:'services', refund:'money', contact:'messages', about:'home',
   help:'services', search:'services', today:'home', schedule:'lessons', lesson:'lessons',
   excuse:'lessons', change:'lessons', plan:'plan', reports:'reports', report:'reports',
   family:'people', profile:'people', link:'people', email:'people', learning:'quran',

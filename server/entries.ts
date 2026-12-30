@@ -1,4 +1,5 @@
 import * as requirements from './requirements.ts'
+import * as balances from './balances.ts'
 import * as groups from './groups.ts'
 import * as clarifications from './clarifications.ts'
 import * as postponements from './postponements.ts'
@@ -36,6 +37,7 @@ function addressed(actor: Actor, row: Entry) {
 function handler(kind:FeatureKind) {
   if (requirements.isRequirement(kind)) return requirements
   if (kind === 'groupApplicant') return groups
+  if (kind === 'balance') return balances
   if (kind === 'zoomClarification') return clarifications
   if (kind === 'postponement') return postponements
   if (kind === 'workMinutes') return insights

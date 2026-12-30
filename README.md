@@ -133,6 +133,17 @@ npm run export:ios
 - **ملف HTML المستقل وAPK المحلي** افتح الملف الأحدث أو ثبّت حزمة أحدث يدويًا. يسري ذلك أيضًا على APK المحلي المتصل بخادم اختبار. لتحديث التطبيق المثبّت دون فقد بياناته يلزم نفس معرّف الحزمة ومفتاح التوقيع. ينشئ البناء المحلي الأول على جهاز مطوّر جديد مفتاحًا مختلفًا، ولن يثبّت أندرويد نسخته فوق نسخة التسليم. اختبرها على جهاز أو محاكي منفصل. إزالة التطبيق تحذف بيانات التجربة المحلية.
 - **الهاتف المجهّز لـ EAS** يفحص التحديثات المتوافقة عند التشغيل الكامل. عند تغيّر البصمة الأصلية يلزم بناء جديد وتثبيته. اتبع [دليل القنوات والاختبار والرجوع](docs/updates.ar.md).
 
+## الحسابات والطلاب بيد الأكاديمية
+
+يرفع المدير ملف Excel واحدًا فيه الطلاب وأولياء الأمور والمعلمون والأرصدة السابقة، ويراجع النتيجة، ثم يرسل لكل أسرة دعوة على واتساب. يفتح ولي الأمر الرابط ويختار كلمة المرور بنفسه. لا تحتاج هذه الخطوات إلى أوامر على الخادم. [الدليل المصوّر](docs/accounts.ar.md).
+
+لتجربة النسخة المتصلة كاملة على جهاز واحد ببيانات وهمية:
+
+```bat
+cd /d "C:\path\to\awtad-academy"
+npm run school
+```
+
 ## ربط الأكاديمية وتسليم التشغيل
 
 1. اتفق مع المالك على [الخدمات والصلاحيات](docs/connections.ar.md). تحتفظ الأكاديمية بحسابات الخدمات ومفاتيح التوقيع وتمنح المطوّر الصلاحيات اللازمة دون مشاركة كلمات المرور أو الرموز.
@@ -157,7 +168,7 @@ npm run export:ios
 
 ## الملكية وحقوق المحتوى
 
-كود المشروع متاح برخصة [MIT](LICENSE)، فيمكنك استخدامه وتعديله ونشره مع الإبقاء على إشعار الحقوق ونص الرخصة. لا تشمل الرخصة اسم الأكاديمية وهويتها ومحتواها ولا المواد والمكتبات الخارجية الموضّحة أدناه.
+كود المشروع متاح برخصة [MIT-0](LICENSE)، فيمكنك استخدامه وتعديله ونشره وبيعه دون أي شرط. لا يلزم ذكر المصدر أو الإبقاء على ملف الرخصة. لا تشمل الرخصة اسم الأكاديمية وهويتها ومحتواها ولا المواد والمكتبات الخارجية الموضّحة أدناه.
 
 هذا عرض تجريبي مقترح وغير رسمي، وليس إصدارًا معتمدًا من أكاديمية أوتاد. اسم الأكاديمية وهويتها ومحتواها ملك لها، ويحتاج استخدامها في إصدار عام إلى موافقتها الرسمية. الأيقونات والرسوم في هذه النسخة مقترحة لحين الاعتماد.
 
@@ -190,9 +201,13 @@ npm test
 
 Leave `EXPO_PUBLIC_AWTAD_API` unset for the demo. Set it to the school server's HTTPS origin only for a [connected build](docs/web.md). Never commit school data, keys or `.env` files.
 
+### Accounts and students
+
+A manager uploads one Excel file with students, guardians, teachers and previous balances, reviews it, and sends each family a WhatsApp invitation. Guardians open the link and choose their own password. After installing dependencies here and in `server`, run `npm run school` to try the whole connected flow on one computer with made-up records. The [illustrated guide](docs/accounts.ar.md) is in Arabic.
+
 ### Ownership and third-party content
 
-The project's own code is available under the [MIT License](LICENSE). You may use, change and share it if you keep the copyright and licence notice. The licence does not cover the academy's name, branding and content, or the third-party material listed below.
+The project's own code is available under the [MIT-0](LICENSE) (MIT No Attribution). Use, change, share or sell it freely. No credit is needed and you may remove the licence file. The licence does not cover the academy's name, branding and content, or the third-party material listed below.
 
 This is an unofficial demo proposal, not a release approved by Awtad Academy. The academy's name, branding and content belong to the academy, and public use needs its official approval. The Quran text, tafsir, recitations, fonts and libraries keep their owners' terms. Read [content sources and publishing requirements](docs/content-sources.ar.md) (Arabic) before you republish or launch.
 

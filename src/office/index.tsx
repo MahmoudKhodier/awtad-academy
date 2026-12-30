@@ -1,5 +1,5 @@
 import React from 'react'
-import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, ClipboardCheck, ContactRound, Headset, Inbox, ListChecks,
+import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, ClipboardCheck, ContactRound, Headset, Inbox, KeyRound, ListChecks,
   ReceiptText, ShieldCheck, UserRoundPlus, UsersRound, CalendarClock, BookOpen, type LucideIcon } from 'lucide-react-native'
 import { clockAt, dayLabel, relativeDay } from '../core/time'
 import type { ScreenProps } from '../core/types'
@@ -147,6 +147,7 @@ function Today(p:P) {
         <Title>{manager ? t('إدارة الفريق','Manage team') : t('مكتبي','My desk')}</Title>
         {manager && <Tile icon={ClipboardCheck} accent="reports" title={t('متابعة الفريق','Team follow-up')} onPress={() => go('oversight')}/>}
         {manager && <Tile icon={UsersRound} accent="people" title={t('الموظفون','Staff')} onPress={() => go('staff')}/>}
+        {manager && <Tile icon={KeyRound} accent="people" title={t('الحسابات والدعوات','Accounts and invitations')} detail={t('أضف الأسر والفريق أو ارفع ملف Excel','Add families and staff, or upload Excel')} onPress={() => go('staff',{sub:'accounts'})}/>}
         <Tile icon={ListChecks} accent="lessons" title={t('المهام والتقرير','Tasks and report')} detail={report ? t('تم تسجيل التقرير','Report submitted') : t('لم يُسجّل تقرير اليوم','Today’s report is due')} onPress={() => go('work')}/>
         {!stacked && <Tile icon={ChartColumn} accent="reports" title={reports} onPress={openReports}/>}
       </Card>

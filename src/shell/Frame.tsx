@@ -230,7 +230,7 @@ export function Frame({session:s}:{session:Session}){
    const contents=await s.readLibraryFile(id,key)
    return viewCurrent()?contents:undefined
  }
- const p:ScreenProps={openings:s.openings,guardian:s.guardian,push:s.push,integration:s.integration,insights:s.insights,lang,t,route,go:move,back,data:s.data,actor,student,save,readLibraryFile,selectStudent:s.selectStudent,busy:s.busy||signingOut,demo:s.demo,toast:s.toast}
+ const p:ScreenProps={openings:s.openings,guardian:s.guardian,push:s.push,integration:s.integration,accounts:s.accounts,insights:s.insights,lang,t,route,go:move,back,data:s.data,actor,student,save,readLibraryFile,selectStudent:s.selectStudent,busy:s.busy||signingOut,demo:s.demo,toast:s.toast}
  const bar={p:{...p,route:displayed},s,signOut,backVisible:journey.showBack&&route.name!==rootFor(actor.role).name,locked:!!required}
  const pad=desktop?32:width>=700?24:width<360?12:16
  const boardImage=draft?.key===JSON.stringify([identity,route.id])&&student?.id===route.id?draft?.image:undefined

@@ -15,6 +15,7 @@ import {CatalogScreen} from '../catalog'
 import {GuardianSettings} from '../guardians'
 import {RequirementsScreen} from '../requirements'
 import {IntegrationCentre,ZoomReview} from '../integrations'
+import {Activate,Onboarding} from '../onboarding'
 import {FamilyRequests} from '../requests'
 import {TeacherScreen} from '../teacher'
 import {OfficeScreen} from '../office'
@@ -95,11 +96,13 @@ export function Content(p:Page){
  const name=route.name
  if(actor.role==='teacher'&&name==='tools'&&route.sub==='zoomReview')return <ZoomReview {...p}/>
  if(actor.role==='manager'&&name==='tools'&&route.sub==='connections')return <IntegrationCentre {...p}/>
+ if(actor.role==='manager'&&name==='staff'&&(route.sub==='accounts'||route.sub==='import'))return <Onboarding {...p}/>
  if(actor.role==='manager'&&name==='staff'&&route.sub==='requirements')return <RequirementsScreen {...p}/>
  if(albumRoute(route))return <TrainingAlbum {...p}/>
  switch(name){
   case 'home':case 'programs':return <Welcome {...p}/>
   case 'login':return <Login {...p}/>
+  case 'activate':return <Activate {...p}/>
   case 'tools':case 'settings':case 'search':case 'help':return <Services {...p}/>
   case 'messages':case 'library':return <CommunityScreen {...p}/>
   case 'payments':case 'finance':case 'payroll':return <FinanceScreen {...p} viewCurrent={session.viewCurrent} receiptReply={session.receiptReply} replyOpened={session.replyOpened}/>

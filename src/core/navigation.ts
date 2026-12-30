@@ -3,13 +3,13 @@ import { BackHandler, Linking, Platform } from 'react-native'
 import type {Activity,Role,Route,RouteName,T} from './types'
 import {parseStep} from '../catalog/application'
 export const names:Record<RouteName,[string,string]>={
- home:['أكاديمية أوتاد','Awtad Academy'],programs:['أنشطة الأكاديمية','Programs'],program:['تفاصيل النشاط','Program details'],register:['طلب الالتحاق','Application'],registered:['متابعة الطلب','Your application'],login:['اختيار الحساب','Choose an account'],privacy:['الخصوصية','Privacy'],refund:['الاسترداد والإلغاء','Refunds and cancellations'],contact:['تواصل معنا','Contact us'],about:['عن الأكاديمية','About Awtad'],help:['المساعدة','Help'],search:['البحث','Search'],
+ home:['أكاديمية أوتاد','Awtad Academy'],programs:['أنشطة الأكاديمية','Programs'],program:['تفاصيل النشاط','Program details'],register:['طلب الالتحاق','Application'],registered:['متابعة الطلب','Your application'],login:['اختيار الحساب','Choose an account'],activate:['تفعيل الحساب','Activate account'],privacy:['الخصوصية','Privacy'],refund:['الاسترداد والإلغاء','Refunds and cancellations'],contact:['تواصل معنا','Contact us'],about:['عن الأكاديمية','About Awtad'],help:['المساعدة','Help'],search:['البحث','Search'],
  today:['اليوم','Today'],schedule:['المواعيد','Schedule'],lesson:['تفاصيل الحلقة','Lesson details'],excuse:['الاعتذار عن حلقة','Excuse an absence'],change:['تغيير الموعد','Schedule change'],plan:['خطة الورد','Study plan'],reports:['التقارير','Reports'],report:['تقرير الحلقة','Lesson report'],family:['حساب الأسرة','Family'],profile:['ملف الطالب','Student profile'],link:['ربط أخ أو أخت','Link a sibling'],email:['تغيير البريد','Change email'],
  learning:['مصحف الطالب','Study Quran'],notices:['الإشعارات','Notifications'],subscriptions:['الاشتراك','Subscription'],request:['طلباتي','My requests'],attendance:['تسجيل الحضور','Attendance'],roster:['الطلاب','Students'],evaluate:['تقييم الحلقة','Assess lesson'],work:['مهام اليوم','Daily tasks'],requests:['طلبات الأسر','Family requests'],enrollments:['طلبات الالتحاق','Applications'],oversight:['المتابعة','Overview'],staff:['فريق العمل','Staff'],settings:['الإعدادات','Settings'],createSession:['جدولة حصة','Schedule a lesson'],student:['بيانات الطالب','Student details'],staffReport:['تقرير العمل','Staff report'],payments:['المدفوعات','Payments'],payroll:['الرواتب','Payroll'],finance:['المالية','Finance'],messages:['الرسائل','Messages'],library:['المكتبة','Library'],faculty:['ملف المعلم','Teacher profile'],availability:['المواعيد المتاحة','Availability'],quality:['المتابعة والتقييم','Quality and feedback'],tools:['كل الخدمات','All services'],rules:['نظام الحلقات','Circle rules'],archive:['الأرشيف','Archive']
 }
 export const roleLabels:Record<Role,[string,string]>={visitor:['زائر','Visitor'],parent:['الطالب ووليّ الأمر','Student and family'],teacher:['المعلّم','Teacher'],coordinator:['الإداري','Coordinator'],manager:['الإدارة','Management']}
 export const label=(t:T,name:RouteName)=>t(...names[name])
-export const publicPages:RouteName[]=['home','programs','program','register','registered','login','privacy','refund','contact','about','rules','help','search','settings']
+export const publicPages:RouteName[]=['home','programs','program','register','registered','login','activate','privacy','refund','contact','about','rules','help','search','settings']
 export const services:Record<Role,RouteName[]>={
  visitor:['home','programs','login','register','about','contact','help','privacy','refund','rules','settings','search'],
  parent:['today','schedule','plan','learning','reports','messages','family','notices','availability','request','subscriptions','payments','quality','library','profile','change','excuse','link','email','lesson','report','tools'],
@@ -24,6 +24,10 @@ export function sharePath(route:Route){
  return '#'+route.name
 }
 export function parsePublicLink(link:string):Route|undefined{
+ // An invitation carries a one-time code. sharePath leaves it out, so opening
+ // the link removes the code from the address bar and the browser history.
+ const invitation=link.match(/(?:^#|^awtad:\/\/|#)activate\/([a-z0-9-]{12,20})$/i)
+ if(invitation)return {name:'activate',sub:invitation[1]}
  const match=link.match(/(?:^#|^awtad:\/\/|#)program\/(online|onsite|camp|football|course|nursery)$/)
  if(match)return {name:'program',activity:match[1] as Activity}
  const name=link.replace(/^.*#/,'').replace(/^awtad:\/\//,'') as RouteName

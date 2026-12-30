@@ -11,7 +11,7 @@ function tests(dir){
   return /\.test\.(?:ts|tsx|cjs|mjs|js)$/.test(ent.name)?[path]:[]
  })
 }
-const files=['tests','src','packages','server','tools/web','tools/guide','tools/pages'].flatMap(tests).sort()
+const files=['tests','src','packages','server','tools/web','tools/guide','tools/pages','tools/school'].flatMap(tests).sort()
 console.log('Checking '+files.length+' test files on '+process.version)
 const result=spawnSync(process.execPath,['--import','tsx','--test','--test-concurrency=1',...files],{cwd:root,stdio:'inherit',windowsHide:true})
 if(result.error)throw result.error

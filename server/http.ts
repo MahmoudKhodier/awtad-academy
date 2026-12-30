@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { createServer, type IncomingMessage } from 'node:http'
 import { isIP } from 'node:net'
+import { accountsRoute, activate, checkActivation } from './accounts.ts'
 import { authenticate, login, throttle } from './auth.ts'
 import { coordinatorBranch, type BranchScopes } from './branches.ts'
 import { ApiError, allow, authenticated, check } from './errors.ts'
@@ -18,7 +19,7 @@ import { policiesReady } from './specialist.ts'
 import type { Store } from './store.ts'
 import { object, registration } from './validation.ts'
 
-type Config = { origins?: string[], trustProxy?: boolean, mailer?: Mailer, google?: GoogleProvider, branches?: BranchScopes,
+type Config = { origins?: string[], trustProxy?: boolean, mailer?: Mailer, google?: GoogleProvider, branches?: BranchScopes, appUrl?: string,
   push?: PushProviders, integrations?: IntegrationProviders }
 
 function register(store: Store, input: unknown) {
@@ -66,7 +67,7 @@ async function json(req: IncomingMessage, max: number) {
 }
 
 async function dispatch(store: Store, req: IncomingMessage, client: string, branches: BranchScopes | undefined,
-  guardians: GuardianService, email?: EmailLogin, google?: GoogleLogin, push?: PushProviders, integrations?: IntegrationProviders) {
+  guardians: GuardianService, email?: EmailLogin, google?: GoogleLogin, push?: PushProviders, integrations?: IntegrationProviders, appUrl?: string) {
   await policiesReady
   const auth = req.headers.authorization
   function authorizedSession(authorization = auth) {
@@ -129,6 +130,25 @@ async function dispatch(store: Store, req: IncomingMessage, client: string, bran
       const session = await login(store, await json(req, 4096), client, actor => {coordinatorBranch(actor, branches)})
       return signedIn(session)
     }
+    case 'POST /api/activate/check':
+      return checkActivation(store, await json(req, 8192), client)
+    case 'POST /api/activate':
+      return signedIn(await activate(store, await json(req, 8192), client, actor => {coordinatorBranch(actor, branches)}))
+    case 'POST /api/accounts': {
+      // Refuse everyone else before reading a spreadsheet-sized body.
+      const {id} = store.transaction(() => {
+        const {actor} = authorizedSession()
+        allow(actor.role === 'manager')
+        return actor
+      }, false)
+      throttle(store, 'accounts/' + id, 240, 10)
+      const request = await json(req, 4 * 1024 * 1024)
+      store.transaction(() => currentSession())
+      return store.transaction(() => {
+        const {actor, academy} = authorizedSession()
+        return accountsRoute(store, actor, academy, request, () => sessionState(authenticate(store, auth), branches), appUrl)
+      })
+    }
     case 'GET /api/state':
       return store.transaction(() => sessionState(currentSession(), branches))
     case 'POST /api/library/read': {
@@ -174,7 +194,7 @@ async function dispatch(store: Store, req: IncomingMessage, client: string, bran
   }
 }
 
-export function createApi(store: Store, {origins = [], trustProxy = false, mailer, google: provider, branches, push, integrations}: Config = {}) {
+export function createApi(store: Store, {origins = [], trustProxy = false, mailer, google: provider, branches, push, integrations, appUrl}: Config = {}) {
   const google = provider && origins.length ? new GoogleLogin(store, provider) : undefined
   const email = mailer && new EmailLogin(store, mailer)
   const guardians = new GuardianService(store, mailer)
@@ -182,6 +202,11 @@ export function createApi(store: Store, {origins = [], trustProxy = false, maile
     const url = URL.parse(origin)
     check(url && origin === url.origin && (url.protocol === 'https:' ||
       (url.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(url.hostname))), 'Invalid allowed web origin.')
+  }
+  if (appUrl !== undefined) {
+    const url = URL.parse(appUrl)
+    check(url && !url.username && !url.password && !url.search && !url.hash && (url.protocol === 'https:' ||
+      url.protocol === 'http:' && ['localhost','127.0.0.1','[::1]'].includes(url.hostname)), 'Invalid AWTAD_APP_URL.')
   }
   const server = createServer({requestTimeout: 120000, headersTimeout: 10000, maxHeaderSize: 16384}, async (req, res) => {
     res.setHeader('Vary', 'Origin')
@@ -202,7 +227,7 @@ export function createApi(store: Store, {origins = [], trustProxy = false, maile
       }
       const ip = trustProxy ? req.headers['x-real-ip'] : req.socket.remoteAddress
       check(typeof ip === 'string' && isIP(ip))
-      res.end(JSON.stringify(await dispatch(store, req, ip, branches, guardians, email, google, push, integrations)))
+      res.end(JSON.stringify(await dispatch(store, req, ip, branches, guardians, email, google, push, integrations, appUrl)))
     } catch (error) {
       const failure = error instanceof ApiError ? error : new ApiError(500, 'INTERNAL', 'Service unavailable.')
       if (failure.status === 500) console.error('API failure', new Date().toISOString(), (error as NodeJS.ErrnoException)?.code ?? 'unknown')

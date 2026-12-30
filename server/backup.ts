@@ -30,6 +30,9 @@ export function inspectBackup(path: string) {
   for (const table of ['guardian_invites','guardian_proofs','push_devices','push_jobs','push_reminders']) {
     check(!db.prepare('SELECT 1 FROM ' + table + ' LIMIT 1').get(), 'Backup contains private actions or delivery data.')
   }
+  // Backups made before activation codes existed do not have this table.
+  check(!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='account_activations'").get() ||
+    !db.prepare('SELECT 1 FROM account_activations LIMIT 1').get(), 'Backup contains active sign-in data.')
   const accounts = Number(db.prepare('SELECT count(*) AS n FROM accounts').get()!.n)
   const students = Number(db.prepare("SELECT count(*) AS n FROM records WHERE collection='students'").get()!.n)
   checkStandalonePath(path)
@@ -39,7 +42,7 @@ export function inspectBackup(path: string) {
 // Only ever run this on a newly created copy. A check of the live connection
 // also sees unmerged WAL pages, so require a complete checkpoint before closing.
 export function finishBackupCopy(copy: Store) {
-  copy.transaction(() => copy.db.exec('DELETE FROM sessions; DELETE FROM email_challenges; DELETE FROM guardian_invites; DELETE FROM push_jobs; DELETE FROM push_reminders;'))
+  copy.transaction(() => copy.db.exec('DELETE FROM sessions; DELETE FROM email_challenges; DELETE FROM guardian_invites; DELETE FROM account_activations; DELETE FROM push_jobs; DELETE FROM push_reminders;'))
   const result = copy.db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get()
   check(result?.busy === 0 && result.log === 0 && result.checkpointed === 0, 'Incomplete backup checkpoint.')
   check(copy.db.prepare('PRAGMA journal_mode=DELETE').get()?.journal_mode === 'delete',

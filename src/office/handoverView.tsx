@@ -80,6 +80,8 @@ export function Handover({p}:{p:P}) {
     <Line/>
     <Hint>{t('صلاحية دخول الأسرة غير معروفة. تحقّق من هوية ولي الأمر وصلاحيته قبل التواصل.',
       'Family access is unknown. Verify the guardian’s identity and authority before contact.')}</Hint>
+    {p.actor.role === 'manager' && <Row><Button compact variant="outline" label={t('حساب ولي الأمر والدعوة','Family account and invitation')}
+      onPress={() => go('staff',{sub:'accounts',id:student.id})}/></Row>}
     {canInvite && <Invitation key={lang} t={t}/>}
   </Stack>
 }

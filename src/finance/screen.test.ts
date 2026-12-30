@@ -64,6 +64,15 @@ test('finance routes and save actions on React Native Web', async context=>{
     return renderToStaticMarkup(React.createElement(ui.Language.Provider,{value:lang},
       React.createElement(FinanceScreen,props(role,route,lang))))
   }
+  await context.test('a family sees only its own previous balance beside tuition',()=>{
+    for (const [id,studentId,amount] of [['balance-own','s1','71700'],['balance-other','s3','81800']] as const)
+      data.entries.push({id,kind:'balance',authorId:'m1',studentId,createdAt:new Date().toISOString(),
+        fields:{type:'opening',status:'posted',side:'due',amount,currency:'EGP',date:'2026-01-01'}})
+    const page=render('parent',{name:'payments'})
+    assert.match(page,/Previously owed · 717\.00 EGP/)
+    assert.doesNotMatch(page,/818\.00/)
+    data.entries.splice(-2)
+  })
   await context.test('access is scoped even with a complete, unfiltered local school snapshot',()=>{
     for (const lang of ['ar','en'] as const) {
       for (const name of ['payments','payroll','finance'] as const) {

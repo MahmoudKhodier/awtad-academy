@@ -8,6 +8,7 @@ import {canReadTuition, dues, plans, renewalWindow, totals, unpaidLessons, refun
 import {displayRefund} from './projection'
 import {dateList, termMoveImpact, type MoveImpact} from './settlement'
 import {withdrawalSummary} from '../requests/withdrawal'
+import {FamilyBalance} from '../balance/Family'
 
 type View=Pick<ScreenProps,'actor'|'data'|'lang'|'t'|'go'> & Partial<Pick<ScreenProps,'student'>>
 const zero=BigInt(0)
@@ -74,7 +75,7 @@ export function BillingSummary({p,studentId=p.student?.id,compact=false}:{p:View
   const next=current && renewalWindow(data,current,day)
   const items=dues(data,studentId,day)
   const oldest=items.find(d=>d.remaining>zero)
-  return <Stack style={panel} gap={8}>
+  return <Stack gap={10}><FamilyBalance p={p} studentId={studentId}/><Stack style={panel} gap={8}>
     <Txt heading weight="bold" color={feeInk}>{t('حالة سداد الاشتراك','Tuition status')}</Txt>
     {items.length?<PaymentState t={t} items={items} compact={compact}/>:<Txt size={17} color={c.ink} weight="bold">{current?.mode==='current' &&
       current.term.start>day && !current.cancelled ?
@@ -94,7 +95,7 @@ export function BillingSummary({p,studentId=p.student?.id,compact=false}:{p:View
       {compact && <Button compact accent="money" variant="outline" label={t('عرض المدفوعات','View payments')} onPress={()=>go('payments')}/>}
       {!!current && <Button compact accent="money" variant="text" label={t('إدارة الاشتراك','Manage subscription')} onPress={()=>go('subscriptions')}/>}
     </Row>}
-  </Stack>
+  </Stack></Stack>
 }
 
 export function RefundQuote({p,plan}:{p:View;plan:Plan}) {

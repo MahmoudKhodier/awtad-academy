@@ -42,7 +42,7 @@ WITH links AS (
   SELECT d.target,MIN(a.seq) AS seq FROM disabled d JOIN audit a ON a.target=d.target AND a.seq>d.seq
     WHERE a.action='admin.enable' AND a.collection='accounts' GROUP BY d.target
 ), logged AS (
-  SELECT actor,MAX(seq) AS seq FROM audit WHERE action IN ('login','google.login','email.login') GROUP BY actor
+  SELECT actor,MAX(seq) AS seq FROM audit WHERE action IN ('login','google.login','email.login','activate') GROUP BY actor
 )
 SELECT g.student_id, activation.time AS activated, signin.time AS signed
   FROM guardians g JOIN accounts ac ON ac.id=g.account_id AND ac.role='parent' AND ac.enabled=1

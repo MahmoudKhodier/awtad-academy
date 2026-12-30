@@ -24,11 +24,15 @@ export function topicsFor(role: Role, demo: boolean, held = false, football = fa
         ['اختر نوع الحساب ثم استخدم بيانات الدخول التي سلّمتها لك الأكاديمية. إذا أُتيح الدخول بجوجل فاستخدم البريد المسجّل. لاستعادة الحساب تواصل مع الإدارة.',
           'Choose your role and use the details provided by the academy. If Google sign-in is enabled, use the registered email. Contact the office for recovery.'],
       demo ? ['مراجعة رابط الموقع الرسمي', 'Review the official website link'] : ['اختيار الحساب', 'Choose an account'], 'جوجل رمز password login')
+    if (!demo) add('family', 'activate', undefined, ['وصلني رابط أو كود تفعيل. أعمل إيه؟', 'I received an activation link or code. What now?'],
+      ['افتح الرابط من رسالة الأكاديمية واختر كلمة المرور. لو الرابط لم يفتح، اضغط «تفعيل حساب» واكتب الكود. بعدها ادخل برقم موبايلك وكلمة المرور. نفس الخطوات لو نسيت كلمة المرور، بعد طلب كود جديد من الإدارة.',
+        'Open the link in the academy’s message and choose a password. If it does not open, choose Activate account and enter the code. Then sign in with your mobile number. If you forget your password, ask the office for a new code and do the same.'],
+      ['تفعيل حساب', 'Activate account'], 'دعوة واتساب نسيت كلمة المرور استعادة invite forgotten password whatsapp')
     add('work', 'contact', 'general', ['أنا معلّم أو إداري أو مدير، كيف أدخل؟', 'How do staff sign in?'],
       demo ? ['الحسابات هنا للتجربة فقط. اطلب رابط دخول الفريق وبيانات حسابك من مسؤول الأكاديمية. دخول وليّ الأمر بجوجل يخصّ الأسر فقط.',
         'These accounts are for practice. Ask the academy administrator for the staff link and your account details. Google sign-in is for families only.'] :
-        ['اختر المعلّم أو الإداري أو الإدارة في شاشة الدخول، ثم اكتب رمز حسابك وكلمة المرور. اطلبهما من مسؤول الأكاديمية. لا تشارك كلمة المرور.',
-          'Choose Teacher, Coordinator or Manager on the sign-in screen. Use the account code and password provided by the administrator. Keep your password private.'],
+        ['اختر المعلّم أو الإداري أو الإدارة في شاشة الدخول، ثم اكتب رقم موبايلك أو رمز حسابك وكلمة المرور. لو هذه أول مرة، اطلب رابط التفعيل من مدير الأكاديمية. لا تشارك كلمة المرور.',
+          'Choose Teacher, Coordinator or Manager on the sign-in screen. Use your mobile number or account code and your password. If this is your first time, ask the academy manager for an activation link. Keep your password private.'],
       ['تواصل مع الإدارة', 'Contact the office'], 'المعلم الاداري معلم موظف مدير الادارة staff teacher coordinator manager login password')
     add('academy', 'programs', undefined, ['إزاي أسجّل طالب جديد؟', 'How do I enrol?'],
       ['قارن بين الأنشطة وافتح تفاصيل النشاط المناسب. راجع بيانات الطالب وولي الأمر قبل تأكيد الطلب. في النسخة التجريبية يظل الطلب على جهازك.',
@@ -184,6 +188,16 @@ export function topicsFor(role: Role, demo: boolean, held = false, football = fa
     add('work', 'quality', 'quality', ['أسجّل ملاحظة على حلقة إزاي؟', 'How do I record a lesson observation?'],
       ['اختَر المعلّم والشهر والحصة ثم أكمل معايير المتابعة واحفظ الملاحظات.', 'Select the teacher, month and lesson, then complete the observation criteria and save the notes.'],
       ['متابعة الحلقات', 'Lesson observations'], 'إشراف جودة evaluation observation')
+    if (role === 'manager') {
+      add('work', 'staff', 'import', ['أضيف كل الطلاب والأسر مرة واحدة إزاي؟', 'How do I add all students and families at once?'],
+        ['ارفع ملف Excel فيه صف لكل طالب: الاسم وولي الأمر والموبايل والمعلم، والرصيد السابق لو موجود. راجع النتيجة ثم أكّد. الصفوف التي تحتاج تصحيحًا لا توقف الباقي، وإعادة رفع الملف لا تكرر أحدًا.',
+          'Upload an Excel file with one row per student: name, guardian, mobile, teacher and any previous balance. Review the result, then confirm. Rows that need fixing do not hold up the rest, and uploading again never adds anyone twice.'],
+        ['إضافة من Excel', 'Add from Excel'], 'استيراد شيت رفع نقل بيانات أرصدة import spreadsheet upload balance')
+      add('work', 'staff', 'accounts', ['أدي ولي أمر أو معلم حساب دخول إزاي؟', 'How do I give a guardian or teacher access?'],
+        ['من «الحسابات والدعوات» أضف الحساب بالاسم والموبايل، ثم اضغط «إرسال واتساب». يفتح الشخص الرابط ويختار كلمة المرور. لو نسيها، ابعت له رابطًا جديدًا من نفس الصفحة.',
+          'In Accounts and invitations, add a name and mobile, then choose Send on WhatsApp. The person opens the link and chooses a password. If they forget it, send a new link from the same page.'],
+        ['الحسابات والدعوات', 'Accounts and invitations'], 'دعوة واتساب كلمة مرور دخول ربط طالب invite password link')
+    }
     if (role === 'manager') add('work', 'staff', undefined, ['أتابع فريق العمل إزاي؟', 'Where can I review the team?'],
       ['افتح فريق العمل واختر العضو للاطّلاع على بياناته وتقرير مهامه.', 'Open Staff and choose a team member to review their details and work report.'],
       ['فريق العمل', 'Staff'], 'موظفين موظف staff work')

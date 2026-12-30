@@ -29,14 +29,18 @@ export function reserveDatabaseFile(path: string) {
 export const schemaVersion = 4
 const servicesSchema = guardianSchema + pushSchema + integrationSchema + 'PRAGMA user_version=4;'
 
-// An optional cache, so existing v4 backups remain valid. Check its structure
+// Optional short-lived rows, so existing v4 backups remain valid. Check their structure
 // when present and install it when opening an older school for writing.
 const retrySchema = `
   CREATE TABLE IF NOT EXISTS registration_retries (
     digest BLOB PRIMARY KEY, receipt TEXT NOT NULL, expires INTEGER NOT NULL
   ) STRICT;
   CREATE INDEX IF NOT EXISTS registration_retries_by_expiry ON registration_retries(expires);
+  CREATE TABLE IF NOT EXISTS account_activations (
+    account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, digest BLOB NOT NULL UNIQUE, expires INTEGER NOT NULL
+  ) STRICT;
 `
+const optionalTables = ['registration_retries', 'account_activations']
 
 const schema = `
   CREATE TABLE academy (singleton INTEGER PRIMARY KEY CHECK(singleton=1), revision INTEGER NOT NULL) STRICT;
@@ -131,7 +135,7 @@ export function validateSchool(db: DatabaseSync) {
   check(version === 1 || version === 2 || version === 3 || version === schemaVersion, 'Unsupported or uninitialized database. Check the backup before restoring.')
   const actual = schoolLayout(db)
   for (const [table, layout] of expectedLayout(version)) {
-    if (table === 'registration_retries' && !actual.has(table)) continue
+    if (optionalTables.includes(table) && !actual.has(table)) continue
     check(actual.get(table) === layout, 'Incomplete school database. Check the backup before restoring.')
   }
   const revision = db.prepare('SELECT revision FROM academy WHERE singleton=1').get()?.revision
@@ -240,6 +244,7 @@ export class Store {
 
   revoke(account: string) {
     this.db.prepare('DELETE FROM guardian_invites WHERE account_id=?').run(account)
+    this.db.prepare('DELETE FROM account_activations WHERE account_id=?').run(account)
     this.db.prepare('DELETE FROM sessions WHERE account_id=?').run(account)
     this.db.prepare('DELETE FROM email_challenges WHERE account_id=?').run(account)
   }

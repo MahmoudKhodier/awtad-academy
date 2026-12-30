@@ -6,6 +6,7 @@ import { configuredIntegrations } from './integrations.ts'
 import { configuredGoogle } from './google.ts'
 import { policiesReady } from './specialist.ts'
 import { createApi } from './http.ts'
+import { serveSite } from './site.ts'
 import { databasePath, Store } from './store.ts'
 
 try {
@@ -20,9 +21,11 @@ try {
     push: configuredPush(process.env, mail.reminder),
     integrations: configuredIntegrations(process.env),
     google: configuredGoogle(process.env),
+    appUrl: process.env.AWTAD_APP_URL || undefined,
     origins: process.env.AWTAD_ORIGINS?.split(',').map(s => s.trim()).filter(Boolean),
     trustProxy: process.env.AWTAD_TRUST_PROXY === '1',
   })
+  if (process.env.AWTAD_WEB_DIR) serveSite(server, process.env.AWTAD_WEB_DIR)
   server.on('error', (error: NodeJS.ErrnoException) => {
     console.error('API listener error', error.code)
     store.close()

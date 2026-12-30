@@ -4,6 +4,7 @@ import { accountCodeSpelling, canonicalCode as canonical } from '../src/core/cod
 import type { Academy, Actor, Lesson } from '../src/core/types.ts'
 import { authenticated, check, retryLater } from './errors.ts'
 import type { Store } from './store.ts'
+import { phoneKey } from '../src/onboarding/columns.ts'
 import { id, loginCode, loginRole, object, personName } from './validation.ts'
 
 const sessionMs = 12 * 60 * 60 * 1000
@@ -20,9 +21,9 @@ function derive(password: string, salt: Buffer): Promise<Buffer> {
   })
 }
 
-async function encode(password: string) {
-  check(password.length >= 14 && password.length <= 256 && !!password.trim() && !/[\0\r\n]/.test(password),
-    'Use a password of 14 to 256 characters.')
+export async function encode(password: string, minimum = 14) {
+  check(password.length >= minimum && password.length <= 256 && !!password.trim() && !/[\0\r\n]/.test(password),
+    'Use a password of ' + minimum + ' to 256 characters.')
   const salt = randomBytes(16)
   const hash = await derive(password, salt)
   return ['scrypt-v1', salt.toString('hex'), hash.toString('hex')].join('$')
@@ -51,7 +52,7 @@ export type AccountInput = {
 // UNIQUE(role,code) covers the original stored spelling. Older accounts can
 // also have Arabic-Indic or Persian digits, including mixed digit sets. Count
 // disabled accounts too so changing their status never decides a collision.
-function matchingAccounts(store: Store, role: AccountInput['role'], code: string) {
+export function matchingAccounts(store: Store, role: AccountInput['role'], code: string) {
   const key = canonical(code)
   const ids: string[] = []
   const rows = store.db.prepare(`SELECT id,code FROM accounts WHERE role=?
@@ -102,12 +103,15 @@ export async function resetPassword(store: Store, accountId: string, password: s
 }
 
 export function setEnabled(store: Store, accountId: string, enabled: boolean) {
-  store.transaction(() => {
-    check(store.db.prepare('UPDATE accounts SET enabled=? WHERE id=?').run(Number(enabled), accountId).changes,
-      'Unknown account.')
-    store.revoke(accountId)
-    store.audit(null, enabled ? 'admin.enable' : 'admin.disable', 'accounts', accountId)
-  })
+  store.transaction(() => setAccess(store, accountId, enabled, null))
+}
+
+// Inside the caller's write transaction.
+export function setAccess(store: Store, accountId: string, enabled: boolean, actor: string | null) {
+  check(store.db.prepare('UPDATE accounts SET enabled=? WHERE id=?').run(Number(enabled), accountId).changes,
+    'Unknown account.')
+  store.revoke(accountId)
+  store.audit(actor, (actor ? 'accounts.' : 'admin.') + (enabled ? 'enable' : 'disable'), 'accounts', accountId)
 }
 
 // Inside the caller's write transaction. Proofs started for a smaller
@@ -120,12 +124,17 @@ export function linkGuardian(store: Store, accountId: string, student: string) {
 
 export function unlink(store: Store, accountId: string, student: string) {
   store.transaction(() => {
-    check(store.db.prepare('DELETE FROM guardians WHERE account_id=? AND student_id=?').run(accountId, student).changes,
-      'No such relationship.')
-    store.revoke(accountId)
+    unlinkGuardian(store, accountId, student)
     store.bump()
     store.audit(accountId, 'admin.unlink', 'students', student)
   })
+}
+
+// Inside the caller's write transaction.
+export function unlinkGuardian(store: Store, accountId: string, student: string) {
+  check(store.db.prepare('DELETE FROM guardians WHERE account_id=? AND student_id=?').run(accountId, student).changes,
+    'No such relationship.')
+  store.revoke(accountId)
 }
 
 export function resolveActor(store: Store, accountId: string, academy: Academy): Actor | undefined {
@@ -165,7 +174,7 @@ export function throttle(store: Store, key: string, max: number, minutes: number
 }
 
 // Call only inside a transaction after a completed sign-in proof.
-export function issueSession(store: Store, accountId: string, action: 'login' | 'email.login' | 'google.login') {
+export function issueSession(store: Store, accountId: string, action: 'login' | 'email.login' | 'google.login' | 'activate') {
   const academy = store.read()
   const actor = resolveActor(store, accountId, academy)
   if (!actor) return
@@ -182,7 +191,10 @@ export async function login(store: Store, request: unknown, client: string, chec
   check(object(request) && loginRole(request.role) && typeof request.code === 'string' &&
     request.code.length <= 96 && typeof request.password === 'string' && request.password.length <= 256)
   const {role, password} = request
-  const code = canonical(request.code)
+  // Phone sign-in codes are saved in one spelling. Accept +20, spaces and a
+  // missing first zero, unless an account already uses exactly what was typed.
+  const typed = canonical(request.code), phone = phoneKey(request.code)
+  const code = phone && !(loginCode(typed) && matchingAccounts(store, role, typed).length) ? canonical(phone) : typed
   check(loginCode(code))
   const bucket = 'login-code/' + role + '/' + code
   throttle(store, bucket, 6, 10)

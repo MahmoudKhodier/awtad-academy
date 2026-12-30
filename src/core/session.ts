@@ -18,6 +18,7 @@ import {clearPushDevice, type PushRequest} from '../push/client'
 import type {GuardianRequest, GuardianResult} from '../guardians/client'
 import type {IntegrationRequest, IntegrationResult} from '../integrations/client'
 import type {InsightsRequest, UsageSnapshot} from '../insights/client'
+import type {AccountsRequest, AccountsResult} from '../onboarding/client'
 
 // A stale tab may have already made the same clock decision. Always prefer
 // its committed state to replaying maintenance against an obsolete snapshot.
@@ -58,6 +59,8 @@ function explain(error:unknown,t:T){
    case 'ACCESS_REVOKED':return t('تغيّرت صلاحية الحساب. راجع الإدارة قبل تسجيل الدخول مجددًا.','Account access changed. Contact the office before signing in again.')
    case 'SCOPE_CHANGED':return t('تغيّرت السجلات المتاحة لك. عرضنا البيانات الحالية ولم يُحفظ التعديل.','Your available records changed. The latest records are shown. Your edit was not saved.')
    case 'MANAGER_REVIEW':return t('يحتاج هذا الإيصال إلى مراجعة المدير. لم يُعتمد ولم يُضف للإيرادات.','A manager needs to review this receipt. It was not approved or counted as income.')
+   case 'ACTIVATION':return t('كود التفعيل غير صحيح أو استُخدم أو انتهت مدته. اطلب من الأكاديمية كودًا جديدًا.','This code is wrong, already used or expired. Ask the academy for a new one.')
+   case 'PASSWORD':return t('اختر كلمة مرور أطول وأصعب في التخمين.','Choose a longer password that is harder to guess.')
    case 'INVALID':return t('راجع الحقول والموعد المختار ثم أعد المحاولة.','Check the fields and time, then try again.')
    case 'RATE_LIMIT':return t('محاولات كثيرة. انتظر قليلًا ثم حاول من جديد.','Too many attempts. Wait a moment and try again.')
    case 'FORBIDDEN':return t('العملية غير متاحة لهذا الحساب. راجع الإدارة.','This action is unavailable for this account. Contact the office.')
@@ -355,6 +358,18 @@ export function useSession(cancelReminders?:()=>Promise<void>){
    setCollision(undefined)
    return true
  },false)
+ // The code is a one-time credential. It is checked, used once and never stored.
+ const checkActivation=(code:string)=>guard(async()=>demo?undefined:api.checkActivation(code),undefined)
+ const activate=(code:string,password:string)=>guard(async()=>{
+   if(demo)return false
+   const response=await api.activate(code,password)
+   await releaseDevice()
+   await saveToken(response.token)
+   token.current=response.token
+   update({data:response.data,actor:response.actor})
+   setCollision(undefined)
+   return true
+ },false)
  const beginGoogle=async(code:string)=>{
    if(!loginEnabled('googleLogin'))throw new Error('FORBIDDEN')
    return loginRequest(api.googleChallenge(code))
@@ -440,6 +455,24 @@ export function useSession(cancelReminders?:()=>Promise<void>){
    const result=await api.insights(key)
    if(viewCurrent()&&key===token.current)return result
  },undefined):undefined
+ const accounts:AccountsRequest|undefined=key&&doc.actor.role==='manager'?payload=>guard<AccountsResult|undefined>(async()=>{
+   if(!viewCurrent()||currentCollision.current||key!==token.current)return
+   try{
+     const result=await api.accounts(key,payload)
+     if(!active.current||key!==token.current)return
+     // Invitation codes are returned once. Keep them even if the view moved on.
+     if(result.kind==='changed')update({actor:result.actor,data:result.data})
+     return result
+   }catch(e){
+     if(lostAccess(e))throw e
+     // An import may have been saved just before a disconnect. Show the current
+     // school so the manager can see it instead of uploading twice.
+     if(e instanceof StaleData||payload.action!=='list'&&payload.action!=='check'){
+       try{update(await api.state(key))}catch(check){if(lostAccess(check))throw check}
+     }
+     return {kind:'error',code:e instanceof StaleData?'CONFLICT':e instanceof Error?e.message:'NETWORK'}
+   }
+ },undefined):undefined
  const readLibraryFile=(entryId:string,fileKey:string)=>guard<string|undefined>(async()=>{
    if(!viewCurrent()||currentCollision.current)return
    const {resources,shared}=workspace(doc.data,doc.actor)
@@ -451,5 +484,5 @@ export function useSession(cancelReminders?:()=>Promise<void>){
    const source=demo?await readLocalFile(fileKey):(await api.readMaterial(token.current,entryId,fileKey)).attachment
    if(viewCurrent()&&matchesFile(entry.fields,source))return source
  },undefined)
- return {openings:demo?undefined:api.openings,guardian,integration,push,insights,lang,t,language,ready,blocked,accessCheck,viewCurrent,viewVersion,busy,readLibraryFile,clear,error,notice,toast,setError,collision,loadFresh,refresh,signIn,logout,selectStudent,save,register,requestEmail,...loginOptions,checkLoginOptions,loginDisconnected,beginGoogle,signInGoogle,student,demo,...doc,retry,receiptReply,replyOpened:()=>setReceiptReply(undefined)}
+ return {openings:demo?undefined:api.openings,guardian,integration,accounts,checkActivation,activate,push,insights,lang,t,language,ready,blocked,accessCheck,viewCurrent,viewVersion,busy,readLibraryFile,clear,error,notice,toast,setError,collision,loadFresh,refresh,signIn,logout,selectStudent,save,register,requestEmail,...loginOptions,checkLoginOptions,loginDisconnected,beginGoogle,signInGoogle,student,demo,...doc,retry,receiptReply,replyOpened:()=>setReceiptReply(undefined)}
 }

@@ -74,7 +74,7 @@ const meeting: Rule = v => {
     /^(?:meet\.google\.com|teams\.microsoft\.com|teams\.live\.com|(?:[a-z0-9-]+\.)*zoom\.(?:us|com))$/.test(url.hostname)
 }
 const route = shape<Route>({
-  name: oneOf('home','programs','program','register','registered','login','privacy','refund','contact','about','help','search',
+  name: oneOf('home','programs','program','register','registered','login','activate','privacy','refund','contact','about','help','search',
     'today','schedule','lesson','excuse','change','plan','reports','report','family','profile','link','email','learning',
     'notices','subscriptions','request','attendance','roster','evaluate','work','requests','enrollments','oversight',
     'staff','settings','createSession','student','staffReport','payments','payroll','finance','messages','library',
@@ -177,7 +177,7 @@ const validators: { [K in Collection]: (v: unknown) => v is Academy[K][number] }
   entries: shape({
     id, authorId: id, recipientId: optional(id), studentId: optional(id), staffId: optional(id), createdAt: instant,
     updatedAt: optional(instant), fields,
-    kind: oneOf('teacherRequirement','teacherReview','groupApplicant','zoomClarification','workMinutes','postponement','tuition','bookingFees','payRate','payWallet','expenseTemplate','ownerSnapshot','usdQuote','studentTransfer','transferSplit','splitReview','teacherCoordinator',
+    kind: oneOf('balance','teacherRequirement','teacherReview','groupApplicant','zoomClarification','workMinutes','postponement','tuition','bookingFees','payRate','payWallet','expenseTemplate','ownerSnapshot','usdQuote','studentTransfer','transferSplit','splitReview','teacherCoordinator',
       'receipt','expense','salary','budget','paymentMethod','message','ack','template','resource','trainingPhoto','shared','completion',
       'faculty','slot','quality','points','rating','reminder','monthly','nomination','archive'),
   }),

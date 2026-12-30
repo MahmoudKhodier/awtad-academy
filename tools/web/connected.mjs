@@ -172,7 +172,7 @@ async function signIn(page, sandbox, id) {
   const [label, allowed, hidden] = roles[id]
   await side(page, 'login').click()
   await button(page, new RegExp('^' + label + ' ')).click()
-  await page.getByLabel('Account code', { exact: true }).fill(code)
+  await page.getByLabel('Mobile or account code', { exact: true }).fill(code)
   const field = page.getByLabel('Password', { exact: true })
   const submit = () => button(page, 'Sign in').click()
   if (id === 'p1') {

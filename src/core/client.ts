@@ -4,6 +4,7 @@ import {guardianFor} from '../guardians/client'
 import {pushFor} from '../push/client'
 import {integrationFor} from '../integrations/client'
 import {insightsFor} from '../insights/client'
+import {accountsFor,activationFor} from '../onboarding/client'
 import {isAcademy,StaleData} from './records'
 export type ResponseData={data:Academy;actor:Actor}
 export type LoginResponse=ResponseData&{token:string}
@@ -19,7 +20,7 @@ function endpoint(value:string){
 export function apiFor(origin:string){
  async function call<T>(name:string,body?:unknown,token?:string):Promise<T>{
    const ctrl=new AbortController()
-   const timer=setTimeout(()=>ctrl.abort(),name.startsWith('library/')||name==='integrations'?120000:25000)
+   const timer=setTimeout(()=>ctrl.abort(),name.startsWith('library/')||name==='integrations'||name==='accounts'?120000:25000)
    try{
     const response=await fetch(endpoint(origin)+'/api/'+name,{
       method:body===undefined?'GET':'POST',redirect:'error',credentials:'omit',
@@ -33,8 +34,8 @@ export function apiFor(origin:string){
     if(response.status===409)throw new StaleData()
     const result=await response.json()
     if(!response.ok)throw new Error(result.code||'NETWORK')
-    if(['login','state','save','library/save','email/verify','google/verify'].includes(name)&&(!isAcademy(result.data)||!result.actor?.role||!Array.isArray(result.actor?.studentIds)))throw new Error('NETWORK')
-    if(['login','email/verify','google/verify'].includes(name)&&(!result.token||typeof result.token!=='string'))throw new Error('NETWORK')
+    if(['login','state','save','library/save','email/verify','google/verify','activate'].includes(name)&&(!isAcademy(result.data)||!result.actor?.role||!Array.isArray(result.actor?.studentIds)))throw new Error('NETWORK')
+    if(['login','email/verify','google/verify','activate'].includes(name)&&(!result.token||typeof result.token!=='string'))throw new Error('NETWORK')
     return result as T
    }finally{clearTimeout(timer)}
  }
@@ -44,6 +45,9 @@ export function apiFor(origin:string){
    integration:integrationFor(call),
    push:pushFor(call),
    insights:insightsFor(call),
+   accounts:accountsFor(call),
+   checkActivation:activationFor(call),
+   activate:(code:string,password:string)=>call<LoginResponse>('activate',{code,password}),
    health:()=>call<{ok:boolean;emailLogin?:boolean;googleLogin?:boolean}>('health'),
    googleChallenge:(code:string)=>call<{clientId:string;nonce:string;challenge:string}>('google/challenge',{code}),
    googleVerify:(challenge:string,credential:string)=>call<LoginResponse>('google/verify',{challenge,credential}),

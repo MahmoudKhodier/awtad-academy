@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { CalendarCheck, ChartColumn, ClipboardCheck, FileCheck2, UserPlus } from 'lucide-react-native'
+import { CalendarCheck, ChartColumn, ClipboardCheck, FileCheck2, KeyRound, UserPlus } from 'lucide-react-native'
 import type { Person } from '../core/types'
 import { today, uid } from '../core/time'
 import { Button, Card, Choice, Field, NoticeBox, Row, Stack, Tag, Txt, accents, c } from '../ui'
@@ -31,7 +31,7 @@ function PersonEditor({p,person,close}:{p:P;person?:Person;close:()=>void}) {
       label={t('الوظيفة','Role')} value={draft.role} onChange={role => setDraft({...draft,role})}/>}
     {base && actor.id !== draft.id && <Filters label={t('الحالة','Status')} options={[[ 'on',t('نشط','Active')],['off',t('موقوف','Inactive')]] as const}
       value={draft.active ? 'on' : 'off'} onChange={v => {setDraft({...draft,active:v === 'on'});setConfirmed(false)}}/>}
-    {!base && <Hint>{t('تُضاف بيانات الموظف فقط. إعداد الدخول منفصل.', 'This creates a staff profile. Sign-in is set up separately.')}</Hint>}
+    {!base && <Hint>{t('تُضاف بيانات الموظف فقط. لإعطائه دخولًا مباشرة، أضفه من «الحسابات والدعوات».', 'This creates a staff profile. To give them sign-in access at once, use Accounts and invitations.')}</Hint>}
     {deactivating && <Stack>
       <NoticeBox tone="error" text={t('سيُوقَف دخول الموظف مع الاحتفاظ بالسجل. يجب نقل أي مسؤوليات مفتوحة أولاً.',
         'Access will stop and history will remain. Reassign open responsibilities first.')}/>
@@ -59,7 +59,8 @@ export function Staff(p:P) {
     .sort((a,b) => Number(b.active)-Number(a.active) || personName(lang,a).localeCompare(personName(lang,b),lang))
   return <Card>
     <Row wrap><Stack style={flex}><Title>{t('فريق العمل','Staff directory')} · {items.length}</Title></Stack>
-      <Button icon={UserPlus} label={t('إضافة موظف','Add staff member')} onPress={() => setAdding(true)}/></Row>
+      <Button icon={UserPlus} label={t('إضافة موظف','Add staff member')} onPress={() => setAdding(true)}/>
+      <Button icon={KeyRound} variant="outline" label={t('الحسابات والدعوات','Accounts and invitations')} onPress={() => go('staff',{sub:'accounts'})}/></Row>
     <Field label={t('البحث بالاسم','Search by name')} value={q} onChangeText={q=>change({q})} autoCorrect={false} returnKeyType="done"
       onSubmitEditing={() => items.length===1 && go('staffReport',{id:items[0].id})}/>
     <Filters value={filter} onChange={filter=>change({filter})} options={[[ 'all',t('الكل','All')],['coordinator',t('المنسقون','Coordinators')],
@@ -98,6 +99,7 @@ export function StaffReport(p:P) {
         <Stack gap={2} style={flex}><Txt size={23} weight="bold" heading>{staffLabels(lang,data.people)(person)}</Txt>
           <Hint>{join(roleName(t,person.role),person.active ? t('نشط','Active') : t('موقوف','Inactive'))}</Hint></Stack>
         <Button label={t('تعديل الموظف','Edit staff member')} variant="outline" onPress={() => setEditing(true)}/>
+        {person.active && <Button icon={KeyRound} label={t('حساب الدخول','Sign-in account')} variant="outline" onPress={() => go('staff',{sub:'accounts',id:person.id})}/>}
       </Row>
       {!teacher && <Filters options={[[ 'day',t('تقرير اليوم','Daily report')],['archive',t('أرشيف التقارير','Archive')]] as const} value={tab} onChange={tab=>change({tab})}/>}
       {tab === 'day' && <DayPicker t={t} lang={lang} value={date} onChange={date=>change({date:date===selected?.date ? undefined : date})}/>}

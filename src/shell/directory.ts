@@ -2,13 +2,13 @@ import {
  Activity,AlarmClock,Bell,BookOpen,BookOpenCheck,Building2,CalendarClock,CalendarDays,CalendarOff,
  CalendarPlus,ChartNoAxesCombined,CheckCheck,CircleHelp,ClipboardCheck,ContactRound,CreditCard,
  Files,FileText,GraduationCap,Handshake,House,Inbox,Landmark,LayoutGrid,LibraryBig,ListChecks,
- LockKeyhole,LogIn,Mail,MessageCircle,NotebookPen,ReceiptText,RotateCcw,Search,Settings,ShieldCheck,
+ KeyRound,LockKeyhole,LogIn,Mail,MessageCircle,NotebookPen,ReceiptText,RotateCcw,Search,Settings,ShieldCheck,
  Star,UserPlus,UserRound,UserRoundCheck,UsersRound,Wallet, type LucideIcon,
 } from 'lucide-react-native'
 import type {Role,RouteName,ScreenProps,T} from '../core/types'
 import {label,canOpen} from '../core/navigation'
 export const icons:Record<RouteName,LucideIcon>={
- today:House,home:House,programs:LayoutGrid,program:BookOpen,login:LogIn,register:UserPlus,registered:CheckCheck,
+ today:House,home:House,programs:LayoutGrid,program:BookOpen,login:LogIn,activate:KeyRound,register:UserPlus,registered:CheckCheck,
  about:Building2,privacy:ShieldCheck,refund:RotateCcw,contact:Mail,help:CircleHelp,search:Search,settings:Settings,
  rules:FileText,schedule:CalendarDays,lesson:CalendarClock,excuse:CalendarOff,change:CalendarClock,
  plan:ListChecks,reports:ChartNoAxesCombined,report:FileText,family:UsersRound,profile:UserRound,link:UserPlus,
@@ -60,6 +60,8 @@ export function pageTitle({route,t,actor}:Pick<ScreenProps,'route'|'t'|'actor'>)
  if(name==='tools'&&sub==='zoomReview')return t('توضيحات حضور زووم','Zoom attendance questions')
  if(name==='enrollments'&&sub==='groups')return t('الحلقات الجماعية','Group circles')
  if(name==='tools'&&sub==='connections')return t('ربط الخدمات','Connections')
+ if(name==='staff'&&sub==='accounts')return t('الحسابات والدعوات','Accounts and invitations')
+ if(name==='staff'&&sub==='import')return t('إضافة من Excel','Add from Excel')
  if(name==='staff'&&sub==='requirements')return t('تحديث بيانات المعلمين','Teacher updates')
  if(name==='messages'&&sub==='assignments')return t('المهام والكتب','Tasks and books')
  if(name==='schedule'&&sub==='open')return t('المواعيد الشاغرة','Open times')
