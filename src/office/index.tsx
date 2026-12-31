@@ -108,7 +108,7 @@ function Today(p:P) {
     <Stack>
       <Card gap={0} style={{padding:0,overflow:'hidden'}}>
         <Workday date={join(dayLabel(day,lang),actor.branchScope)} icon={manager?ShieldCheck:Headset}
-          role={manager?'manager':'coordinator'} roleLabel={manager?t('المدير','Manager'):t('المنسّق','Coordinator')}
+          role={manager?'manager':'coordinator'} roleLabel={manager?t('المدير','Manager'):t('الإداري','Coordinator')}
           title={manager ? t('متابعة الإدارة','Management follow-up') : t('أعمال اليوم','Today’s work')}>
           <Tag tone={followUps ? 'amber' : 'green'} label={followUps ? followUps+' '+t('للمتابعة','open') : t('تمّت المتابعة','All clear')}/>
         </Workday>

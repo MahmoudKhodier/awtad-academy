@@ -107,7 +107,7 @@ export function MinutesEditor({p,editing,close}:{p:P;editing:Editing;close:(date
       <Filters label={t('فرع الموظف','Staff branch')} value={draft.branch || ''}
         options={[[ '',t('دون تخصيص فرع','No branch assigned')],...branches.map(s => [s,s] as const)]}
         onChange={v => update({branch:v || undefined})}/>
-      <Hint>{t('يرى منسّق الفرع السجلات التي تحمل اسم فرعه فقط.', 'A branch coordinator sees only records for their assigned branch.')}</Hint>
+      <Hint>{t('يرى إداري الفرع السجلات التي تحمل اسم فرعه فقط.', 'A branch coordinator sees only records for their assigned branch.')}</Hint>
     </Stack>}
     <DayInput t={t} label={t('يوم العمل','Work date')} value={draft.date} onChange={date => update({date})}/>
     <Columns width={180}>

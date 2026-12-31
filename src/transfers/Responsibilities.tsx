@@ -42,20 +42,20 @@ export function TeacherAssignment({p,teacher}:{p:P;teacher:Person}) {
     const now=new Date()
     const row=appoint(actor,teacher.id,id,now,current)
     apply(stale(t,draft?.base,current) || checkedChanges(actor,data,[row],now) ||
-      t('اختر منسقًا نشطًا.','Choose an active coordinator.'),
-      id?t('حُفظ المنسق المسؤول','Coordinator saved'):t('أُلغي الإسناد','Assignment removed'),()=>setDraft(undefined))
+      t('اختر إداريًا نشطًا.','Choose an active coordinator.'),
+      id?t('حُفظ الإداري المسؤول','Coordinator saved'):t('أُلغي الإسناد','Assignment removed'),()=>setDraft(undefined))
   }
   return <Card>
-    <Title>{join(t('المنسق المسؤول','Responsible coordinator'),name?staffName(p,name):t('غير مسند','Unassigned'))}</Title>
-    {inactive && <NoticeBox text={t('المنسق موقوف. اختر منسقًا نشطًا.','This coordinator is inactive. Choose an active coordinator.')}/>}
+    <Title>{join(t('الإداري المسؤول','Responsible coordinator'),name?staffName(p,name):t('غير مسند','Unassigned'))}</Title>
+    {inactive && <NoticeBox text={t('الإداري موقوف. اختر إداريًا نشطًا.','This coordinator is inactive. Choose an active coordinator.')}/>}
     {teacher.active && actor.role==='manager' && <>
-      <Filters options={[[ '',t('بدون منسق','No coordinator')],...coordinators.map(c=>[c.id,personName(lang,c)] as const)]}
+      <Filters options={[[ '',t('بدون إداري','No coordinator')],...coordinators.map(c=>[c.id,personName(lang,c)] as const)]}
         value={id} onChange={id=>setDraft({base:current,id})}/>
       <Hint>{t('الإسناد للمتابعة فقط ولا يغيّر صلاحيات الفروع.','Assignments organise follow-up. Branch permissions stay unchanged.')}</Hint>
       {issue}
       {draft && stale(t,draft.base,current) ? <Button variant="outline" label={t('عرض الإسناد الحالي','Show current assignment')}
         onPress={()=>setDraft(undefined)}/> :
-        <Button disabled={busy || id===(name??'')} label={id || !name?t('حفظ المنسق المسؤول','Save coordinator'):t('إلغاء الإسناد','Remove assignment')} onPress={save}/>}
+        <Button disabled={busy || id===(name??'')} label={id || !name?t('حفظ الإداري المسؤول','Save coordinator'):t('إلغاء الإسناد','Remove assignment')} onPress={save}/>}
     </>}
     <Title>{join(t('الطلاب الحاليون','Current students'),students.length)}</Title>
     <Students p={p} items={students}/>

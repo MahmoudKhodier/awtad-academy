@@ -22,7 +22,7 @@ export const kindName = (t:T,k:RequestType) => ({
   renew:t('تجديد الاشتراك','Renew subscription'),pause:t('إيقاف مؤقت','Pause subscription'),withdraw:t('انسحاب','Withdrawal'),
 })[k]
 export const roleName = (t:T,role:Person['role']) => ({
-  manager:t('مدير','Manager'),coordinator:t('منسق','Coordinator'),teacher:t('معلم','Teacher'),
+  manager:t('مدير','Manager'),coordinator:t('إداري','Coordinator'),teacher:t('معلم','Teacher'),
 })[role]
 export const attendanceName = (t:T,a:Attendance) => ({
   late:t('متأخر','Late'),absent:t('غائب','Absent'),present:t('حاضر','Present'),excused:t('بعذر','Excused'),

@@ -41,7 +41,7 @@ test('Arabic and English student, teacher and coordinator screens, mobile and de
       assert.match(html,ar?/تسجيل تقسيم الأجر/:/Record a salary split/)
       assert.doesNotMatch(render(transfer,lang,'coordinator'),/salary split|تقسيم الأجر/)
       const report=render({name:'staffReport',id:'t1'},lang,'manager')
-      assert.match(report,ar?/حفظ المنسق المسؤول/:/Save coordinator/)
+      assert.match(report,ar?/حفظ الإداري المسؤول/:/Save coordinator/)
       const roster=render({name:'roster',sub:'responsibilities'},lang,'coordinator')
       assert.match(roster,ar?/أحمد الخطيب/:/Ahmed El Khatib/)
       assert.match(roster,ar?/يونس طارق/:/Younes Tarek/)

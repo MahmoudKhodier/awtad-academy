@@ -27,7 +27,7 @@ function PersonEditor({p,person,close}:{p:P;person?:Person;close:()=>void}) {
       <Field label={t('الاسم','Name')} value={draft.name} maxLength={160} onChangeText={name => setDraft({...draft,name})}/>
       <Field label={t('الاسم بالإنجليزية (اختياري)','English name (optional)')} value={draft.nameEn} maxLength={160} onChangeText={nameEn => setDraft({...draft,nameEn})}/>
     </Columns>
-    {base ? <Hint>{roleName(t,base.role)}</Hint> : <Filters options={[[ 'coordinator',t('منسق','Coordinator')],['teacher',t('معلم','Teacher')],['manager',t('مدير','Manager')]] as const}
+    {base ? <Hint>{roleName(t,base.role)}</Hint> : <Filters options={[[ 'coordinator',t('إداري','Coordinator')],['teacher',t('معلم','Teacher')],['manager',t('مدير','Manager')]] as const}
       label={t('الوظيفة','Role')} value={draft.role} onChange={role => setDraft({...draft,role})}/>}
     {base && actor.id !== draft.id && <Filters label={t('الحالة','Status')} options={[[ 'on',t('نشط','Active')],['off',t('موقوف','Inactive')]] as const}
       value={draft.active ? 'on' : 'off'} onChange={v => {setDraft({...draft,active:v === 'on'});setConfirmed(false)}}/>}
@@ -63,7 +63,7 @@ export function Staff(p:P) {
       <Button icon={KeyRound} variant="outline" label={t('الحسابات والدعوات','Accounts and invitations')} onPress={() => go('staff',{sub:'accounts'})}/></Row>
     <Field label={t('البحث بالاسم','Search by name')} value={q} onChangeText={q=>change({q})} autoCorrect={false} returnKeyType="done"
       onSubmitEditing={() => items.length===1 && go('staffReport',{id:items[0].id})}/>
-    <Filters value={filter} onChange={filter=>change({filter})} options={[[ 'all',t('الكل','All')],['coordinator',t('المنسقون','Coordinators')],
+    <Filters value={filter} onChange={filter=>change({filter})} options={[[ 'all',t('الكل','All')],['coordinator',t('الإداريون','Coordinators')],
       ['teacher',t('المعلمون','Teachers')],['manager',t('المديرون','Managers')],['inactive',t('الموقوفون','Inactive')]] as const}/>
     {(!!q || filter!=='all') && <Row wrap>
       <Button compact variant="text" label={t('مسح البحث والتصفية','Clear search and filters')} onPress={()=>change({q:'',filter:'all'})}/>
@@ -136,7 +136,7 @@ export function DaySummary({p,date}:{p:P;date:string}) {
   const progress = [
     [t('الحصص المكتملة','Completed lessons'),totals.complete,totals.lessons,CalendarCheck,accents.lessons],
     [t('تقارير الطلاب المنشورة','Published student reports'),totals.published,totals.total,FileCheck2,accents.reports],
-    [t('تقارير المنسقين','Coordinator reports'),totals.reports,totals.coordinators,ChartColumn,accents.reports],
+    [t('تقارير الإداريين','Coordinator reports'),totals.reports,totals.coordinators,ChartColumn,accents.reports],
     [t('المهام المكتملة','Completed tasks'),totals.completed,totals.tasks,ClipboardCheck,accents.people],
   ] as const
   const unrecorded=totals.total-totals.present-totals.absent-totals.excused
@@ -184,7 +184,7 @@ export function Oversight(p:P) {
     <Card>
       <Row wrap><Stack style={flex}><Title>{t('متابعة الفريق','Team follow-up')}</Title></Stack>
         <Button variant="outline" label={t('إسناد مهمة','Assign task')} onPress={() => go('work',{sub:'assign'})}/></Row>
-      <Filters options={[[ 'coordinator',t('المنسقون','Coordinators')],['teacher',t('المعلمون','Teachers')],['archive',t('أرشيف التقارير','Report archive')]] as const}
+      <Filters options={[[ 'coordinator',t('الإداريون','Coordinators')],['teacher',t('المعلمون','Teachers')],['archive',t('أرشيف التقارير','Report archive')]] as const}
         value={mode} onChange={mode=>change({mode})}/>
       {mode === 'archive' ? <ReportArchive p={p}/> : <DayPicker t={t} lang={lang} value={date} onChange={date=>change({date})}/>}
       {mode !== 'archive' && validDay(date) && <Rows p={p} items={items} remember={JSON.stringify([mode,date])} empty={t('لا يوجد موظفون نشطون','No active staff in this group')}
