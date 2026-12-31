@@ -1,5 +1,6 @@
 import type { Activity, Registration, T } from '../core/types'
 import { digits, parseDate, today, uid } from '../core/time'
+import { branchLabel } from '../core/branch'
 import { branchName, intentName, intents, type Branch, type Fact, type Intent } from './content'
 
 export type Stage = 'student' | 'options' | 'review'
@@ -197,7 +198,7 @@ export function registrationFields(form: Application, activity: Activity, intent
   if (canChoose && !scheduled) extra[t('المواعيد','Schedule')] = t('أرغب في مواعيد أخرى من الإدارة.', 'Please contact me about other times.')
   return {
     activity, name: form.name.trim(), age: years(form, activity, now), phone: cleanPhone(form.phone),
-    email: form.email.trim(), guardian: form.guardian.trim(), branch: branchFor(t, activity, form.branch),
+    email: form.email.trim(), guardian: form.guardian.trim(), branch: branchFor(a => a, activity, form.branch),
     level: ['online','onsite','football'].includes(activity) ? form.level.trim() : '',
     notes: form.notes.trim(), preferredTime: scheduled ? preferredTime(form.time) : '',
     preferredDays: scheduled ? [...new Set(form.days)].sort().map(day => dayNames(t)[day]) : [],
@@ -220,7 +221,7 @@ export function reviewRows(fields: ReturnType<typeof registrationFields>, t: T):
     [t('الاسم', 'Name'), fields.name], [t('العمر', 'Age'), String(fields.age)],
     [t('ولي الأمر', 'Guardian'), fields.guardian],
     [fields.activity === 'online' ? t('واتساب', 'WhatsApp') : t('الهاتف أو واتساب', 'Phone or WhatsApp'), fields.phone],
-    [t('البريد الإلكتروني', 'Email'), fields.email], [t('الفرع', 'Branch'), fields.branch],
+    [t('البريد الإلكتروني', 'Email'), fields.email], [t('الفرع', 'Branch'), branchLabel(t, fields.branch)],
     ...Object.entries(fields.extra), [t('المستوى', 'Level'), fields.level],
     [t('الأيام المناسبة', 'Preferred days'), fields.preferredDays.join(t('، ', ', '))],
     [t('الوقت بتوقيت القاهرة', 'Time in Cairo'), fields.preferredTime], [t('ملاحظات', 'Notes'), fields.notes],

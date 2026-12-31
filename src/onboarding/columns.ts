@@ -22,10 +22,10 @@ export const fieldNames:Record<StudentField|TeamField,[string,string]> = {
 // Headings vary between academies. Compare them after folding Arabic spelling,
 // so "ولى الأمر" and "ولي الامر" are the same heading.
 const aliases:Record<StudentField,string[]> = {
-  student:['اسم الطالب','الطالب','اسم الطالبه','الطالبه','اسم اللاعب','اسم الطفل','الاسم','student','student name','name','child'],
-  guardian:['اسم ولي الامر','ولي الامر','الاب','اسم الاب','الام','اسم الام','guardian','guardian name','parent','parent name'],
+  student:['اسم الطالب','الطالب','اسم الطالبه','الطالبه','اسم اللاعب','اسم الطفل','student name','student','child','الاسم','name'],
+  guardian:['اسم ولي الامر','ولي الامر','الاب','اسم الاب','الام','اسم الام','guardian name','parent name','guardian','parent'],
   phone:['موبايل ولي الامر','رقم ولي الامر','تليفون ولي الامر','هاتف ولي الامر','الموبايل','موبايل','رقم الموبايل','التليفون','تليفون','رقم التليفون',
-    'الهاتف','رقم الهاتف','الجوال','رقم الجوال','واتساب','رقم الواتساب','واتس','رقم الواتس','phone','mobile','whatsapp','guardian mobile','guardian phone','parent phone'],
+    'الهاتف','رقم الهاتف','الجوال','رقم الجوال','واتساب','رقم الواتساب','واتس','رقم الواتس','guardian mobile','guardian phone','parent phone','parent mobile','phone','mobile','whatsapp'],
   teacher:['المعلم','اسم المعلم','المدرس','اسم المدرس','المحفظ','اسم المحفظ','المحفظه','المعلمه','الشيخ','المدرب','اسم المدرب','teacher','teacher name','coach'],
   activity:['النشاط','البرنامج','نوع النشاط','program','activity'],
   branch:['الفرع','المقر','المكان','branch','location'],
@@ -45,10 +45,14 @@ const teamAliases:Record<TeamField,string[]> = {
   role:['الوظيفه','الدور','المسمي الوظيفي','role','job'],
   phone:aliases.phone,
 }
+// These can only be a guardian's number. A plain "الموبايل" may be the student's own.
+const guardianPhones = new Set(['موبايل ولي الامر','رقم ولي الامر','تليفون ولي الامر','هاتف ولي الامر','guardian mobile','guardian phone','parent phone','parent mobile'])
+aliases.phone.sort((a,b) => Number(guardianPhones.has(b))-Number(guardianPhones.has(a)))
 const heading = (value:string) => normalize(value).replace(/[*:]/g,'').replace(/\s+/g,' ').trim()
 
 export type Mapping<K extends string> = Partial<Record<K,number>>
-export type Table<K extends string> = {sheet:string; header:string[]; at:number; map:Mapping<K>}
+/** `twice` lists fields whose heading is on more than one column, so a person must choose. */
+export type Table<K extends string> = {sheet:string; header:string[]; at:number; map:Mapping<K>; twice?:K[]}
 
 function match<K extends string>(row:string[],known:Record<K,string[]>):Mapping<K> {
   const names = row.map(heading)
@@ -69,6 +73,13 @@ function table<K extends string>(sheet:Sheet,known:Record<K,string[]>,required:K
     if (map[required]===undefined || Object.keys(map).length<2) continue
     if (!best || Object.keys(map).length>Object.keys(best.map).length) best = {sheet:sheet.name,header:row,at,map}
   }
+  if (best) {
+    const names = best.header.map(heading), {map} = best
+    const own = new Set((known as Record<string,string[]>).phone?.map(heading))
+    const twice = (Object.keys(map) as K[]).filter(key => names.filter(name => name===names[map[key]!] ||
+      key==='phone' && !guardianPhones.has(names[map[key]!]) && own.has(name)).length>1)
+    if (twice.length) best.twice = twice
+  }
   return best
 }
 
@@ -77,7 +88,10 @@ export function detect(sheets:Sheet[]):Source {
   // A team list has names and roles. Settle it first so "المعلم" there is a person.
   const teams = sheets.flatMap(s => {
     const found = table<TeamField>(s,teamAliases,'role')
-    return found?.map.name!==undefined && match(found.header,aliases).guardian===undefined ? [found] : []
+    if (found?.map.name===undefined) return []
+    // "اسم الطالب" or "موبايل ولي الأمر" is a student sheet, even with a job column.
+    const other = match(found.header,aliases), named = other.student!==undefined && !['الاسم','name'].includes(heading(found.header[other.student]))
+    return other.guardian!==undefined || named || found.header.some(name => guardianPhones.has(heading(name))) ? [] : [found]
   })
   const team = teams[0]
   const students = sheets.filter(s => s.name!==team?.sheet || sheets.length===1 && !team).flatMap(s => table<StudentField>(s,aliases,'student') ?? [])
@@ -130,6 +144,9 @@ export function phoneKey(value:string):string|undefined {
   if (number.startsWith('00')) number = number.slice(2)
   const local = /^(?:20)?0?(1[0125]\d{8})$/.exec(number)
   if (local) return '0'+local[1]
+  // Egyptian landlines: +20 2 27350000, 02 27350000, and 227350000 after Excel drops the zero.
+  const landline = /^(?:20)?([2-9]\d{8})$/.exec(number)
+  if (landline && (!international || number.startsWith('20') && number.length===11)) return '0'+landline[1]
   if (number.length<7 || number.length>15) return
   return international || number.length>=11 && !number.startsWith('0') ? '+'+number : number
 }
@@ -139,6 +156,11 @@ export function whatsappNumber(phone:string|undefined) {
   return /^01[0125]\d{8}$/.test(phone) ? '2'+phone : phone.startsWith('+') ? phone.slice(1) : undefined
 }
 
+/** 02/03/2027 can be 2 March or 3 February. We read the day first, as in Egypt, and say so. */
+export function eitherOrder(value:string) {
+  const parts = /^(\d{1,2})[-/.](\d{1,2})[-/.]\d{4}$/.exec(digits(value).trim())
+  return !!parts && Number(parts[1])<=12 && Number(parts[2])<=12 && Number(parts[1])!==Number(parts[2])
+}
 export function readDay(value:string):string|undefined {
   const text = digits(value).trim()
   const iso = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T].*)?$/.exec(text)

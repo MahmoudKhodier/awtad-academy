@@ -219,7 +219,7 @@ test('public application choices and confirmation', async suite => {
           assert.equal(sent.length,1)
           assert.equal(sent[0].name,sample.name)
           assert.equal(sent[0].notes,note)
-          if (activity==='onsite') assert.equal(sent[0].branch,branchName(translate,'fifth'))
+          if (activity==='onsite') assert.equal(sent[0].branch,branchName(ar => ar,'fifth')) // one stored name in either language
           assert.deepEqual(next,{name:'registered',activity,id:reference})
           checked++
         }

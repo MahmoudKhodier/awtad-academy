@@ -8,6 +8,7 @@ import { activeTeacher, lessonLocked, seriesChoices } from '../src/office/rules.
 import { advance, published, sameTime } from '../src/requests/calendar.ts'
 import { familyScope } from '../src/requests/scope.ts'
 import { compatibleSchedule } from '../src/requests/weekly.ts'
+import { duplicateMakeup } from '../src/postponements/roster.ts'
 import { check } from './errors.ts'
 
 const action = (t: Ticket) => t.kind === 'change' ? t.changeType ?? 'temporary' : t.kind
@@ -41,7 +42,8 @@ export function checkScheduleRequest(before: Academy, after: Academy, t: Ticket,
     !(move === 'extra' && t.batchId && t.batchId === other.batchId) && (other.status === 'pending' || t.kind !== 'change')),
     'There is already a request for this lesson.')
   if (move === 'makeup') {
-    if (related.some(other=>other.officeContact)) check(!after.tickets.some(other=>
+    // One missed lesson earns one make-up, whichever guardian asks.
+    check(!after.tickets.some(other=>
       other.id!==t.id && other.studentId===t.studentId && other.lessonId===t.lessonId && other.kind==='makeup' &&
       (other.status==='pending'||other.status==='approved')), 'Review the existing make-up request.')
     check(!notice.future || related.some(other => other.kind === 'excuse') ||
@@ -153,6 +155,7 @@ export function checkScheduleApprovals(before: Academy, changes: Mutation[], sta
     const source = prior.get(t.lessonId!)
     check(source && source.studentIds.includes(t.studentId), effect)
     const move = action(t)
+    if (move === 'makeup') check(!duplicateMakeup(after,t), 'This lesson already has a make-up.')
     if (move === 'makeup' || move === 'extra' || move === 'excuse') {
       const changed = edits.get(source.id)
       check(!changed || (sameClass(changed,source) && sameTime(changed,source) &&

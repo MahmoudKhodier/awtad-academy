@@ -2,6 +2,7 @@ import type { Academy, Lesson } from '../core/types'
 import { normalize, plusDays, weekday } from '../core/time'
 import { lessonClock, lessonStamp, lessonStart } from '../core/lessonTime'
 import { reserved } from '../requests/booking'
+import { claims } from '../transfers/claims'
 import { validSlot } from '../faculty/calendar'
 import { scope } from '../faculty/model'
 import { minutes, openings, type Slot } from './availability'
@@ -36,7 +37,7 @@ const future = (s:Slot,now:Now) => lessonStart(s)>lessonStamp(now)
 // Suggestions must respect confirmed reservations even before an actual
 // lesson appears. Keep the shared booking policy responsible for expiry.
 export function officeCalendar(data:Academy,now=Date.now(),exceptTicket?:string) {
-  const holds = reserved(data,now,false,exceptTicket)
+  const holds = [...reserved(data,now,false,exceptTicket),...claims(data)]
   const entries = data.entries.filter(e => e.kind==='slot' && !e.studentId && !e.recipientId && validSlot(e.fields))
   return {...data,entries,lessons:holds.length ? [...data.lessons,...holds] : data.lessons}
 }

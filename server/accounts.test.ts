@@ -8,8 +8,8 @@ import { test, type TestContext } from 'node:test'
 import { apiFor } from '../src/core/client.ts'
 import { groupCode } from '../src/onboarding/activation.ts'
 import type { AccountsInput, AccountsResult, Invite } from '../src/onboarding/client.ts'
-import { startManager } from './accounts.ts'
-import { provision } from './auth.ts'
+import { listAccounts, startManager } from './accounts.ts'
+import { provision, setEnabled } from './auth.ts'
 import { backupSchool, inspectBackup } from './backup.ts'
 import { createApi } from './http.ts'
 import { Store } from './store.ts'
@@ -33,7 +33,9 @@ async function school(t: TestContext, options: Parameters<typeof createApi>[1] =
   const manager = await api.activate(invite.secret, officePassword)
   const revision = () => store.revision()
   const run = async (input: AccountsInput) => await api.accounts(manager.token, input) as Changed
-  return {store, api, manager, invite, run, revision}
+  /** What the accounts screen shows at this moment. */
+  const was = (id: string) => listAccounts(store).find(a => a.id === id)!
+  return {store, api, manager, invite, run, revision, was}
 }
 const row = {row: 2, student: 'يوسف أحمد', guardian: 'أحمد علي', phone: '1000000001', teacher: 'محمد سعيد'}
 const file = {
@@ -71,6 +73,7 @@ test('a manager starts with one code, uploads a file, and every family and teach
   assert.equal(parent.actor.role, 'parent')
   assert.deepEqual(parent.data.students.map(s => s.name), ['يوسف أحمد', 'مريم أحمد'])
   assert.deepEqual(parent.data.entries.map(e => [e.kind, e.fields.amount]), [['balance', '35000']])
+  assert.ok(parent.data.entries.every(e => e.fields.note === undefined))
   await assert.rejects(api.checkActivation(family.secret), code('ACTIVATION'))
   for (const typed of ['01000000001', '+20 100 000 0001', '1000000001', '٠١٠٠٠٠٠٠٠٠١'])
     assert.equal((await api.login({role: 'parent', code: typed, password: parentPassword})).actor.id, parent.actor.id)
@@ -117,17 +120,17 @@ test('a failed import leaves no records, accounts or codes behind', async t => {
 })
 
 test('managing one account: new number, new link, off, on, children and duplicates', async t => {
-  const {store, api, run, revision, manager} = await school(t)
+  const {store, api, run, revision, manager, was} = await school(t)
   const first = await run({action: 'import', revision: revision(), input: file})
   const family = first.invites.find(i => i.login === '01000000001')!
   const other = first.invites.find(i => i.login === '01000000002')!
   const one = await api.activate(family.secret, parentPassword)
   await assert.rejects(run({action: 'create', revision: revision(), role: 'parent', name: 'x', login: '+201000000001', studentIds: [first.data.students[0].id]}), code('LOGIN_USED'))
   await assert.rejects(run({action: 'create', revision: revision(), role: 'parent', name: 'x', login: '01000000008', studentIds: []}), code('INVALID'))
-  await assert.rejects(run({action: 'update', id: family.accountId, name: 'أحمد', login: '01000000002'}), code('LOGIN_USED'))
+  await assert.rejects(run({action: 'update', id: family.accountId, was: was(family.accountId), name: 'أحمد', login: '01000000002'}), code('LOGIN_USED'))
 
   // Correcting a number cancels the message already sent to the wrong one.
-  await run({action: 'update', id: other.accountId, name: 'خالد حسن', login: '0100 000 0005'})
+  await run({action: 'update', id: other.accountId, was: was(other.accountId), name: 'خالد حسن', login: '0100 000 0005'})
   await assert.rejects(api.checkActivation(other.secret), code('ACTIVATION'))
   const {invites: [again]} = await run({action: 'invite', ids: [other.accountId]})
   assert.deepEqual([again.login, again.name], ['01000000005', 'خالد حسن'])
@@ -142,19 +145,19 @@ test('managing one account: new number, new link, off, on, children and duplicat
   await assert.rejects(api.login({role: 'parent', code: family.login, password: parentPassword}), code('UNAUTHORIZED'))
 
   const child = first.data.students.find(s => s.name === 'عمر خالد')!
-  await run({action: 'link', id: family.accountId, studentId: child.id})
+  await run({action: 'link', id: family.accountId, was: was(family.accountId), studentId: child.id})
   const both = await api.login({role: 'parent', code: family.login, password: 'another good one'})
   assert.equal(both.actor.studentIds.length, 3)
-  await run({action: 'unlink', id: family.accountId, studentId: child.id})
+  await run({action: 'unlink', id: family.accountId, was: was(family.accountId), studentId: child.id})
   await assert.rejects(api.state(both.token), code('UNAUTHORIZED'))
 
   const pending = await run({action: 'invite-pending'})
   assert.deepEqual(new Set(pending.invites.map(i => i.accountId)), new Set(pending.accounts.filter(a => !a.active).map(a => a.id)))
-  await run({action: 'disable', id: other.accountId})
+  await run({action: 'disable', id: other.accountId, was: was(other.accountId)})
   await assert.rejects(api.checkActivation(pending.invites.find(i => i.accountId === other.accountId)!.secret), code('ACTIVATION'))
   await assert.rejects(run({action: 'invite', ids: [other.accountId]}), code('INVALID'))
-  await run({action: 'enable', id: other.accountId})
-  await assert.rejects(run({action: 'disable', id: manager.actor.id}), code('INVALID'))
+  await run({action: 'enable', id: other.accountId, was: was(other.accountId)})
+  await assert.rejects(run({action: 'disable', id: manager.actor.id, was: was(manager.actor.id)}), code('INVALID'))
   const events = store.db.prepare("SELECT DISTINCT action FROM audit WHERE actor=? AND action LIKE 'accounts.%' ORDER BY action").all(manager.actor.id).map(r => r.action)
   assert.deepEqual(events, ['accounts.create','accounts.disable','accounts.enable','accounts.import','accounts.invite','accounts.link','accounts.unlink','accounts.update'])
 })
@@ -190,7 +193,7 @@ test('existing codes that look like phones keep working, and older databases gai
   t.after(() => rmSync(dir, {recursive: true, force: true, maxRetries: 3}))
   const path = join(dir, 'school.sqlite')
   let old = new Store(path, {create: true})
-  old.db.exec('DROP TABLE account_activations')
+  old.db.exec('DROP TABLE account_activations; DROP TABLE former_guardians; DROP TRIGGER former_guardian_number; DROP TRIGGER former_guardian_unlinked; DROP TRIGGER former_guardian_linked')
   old.close()
   old = new Store(path)
   assert.ok(startManager(old, 'Manager', 'boss').secret)
@@ -220,4 +223,117 @@ test('the server tool creates a school with one command and no typed password', 
   store.close()
   assert.equal(admin('invite', id).status, 0)
   assert.equal(admin('invite', 'nobody').status, 1)
+})
+
+test('the academy report: change a number, upload the old file, and no second account appears', async t => {
+  const {store, run, revision, was} = await school(t)
+  const first = await run({action: 'import', revision: revision(), input: file})
+  const family = first.invites.find(i => i.login === '01000000001')!
+  const old = revision()
+  const moved = await run({action: 'update', id: family.accountId, was: was(family.accountId), name: family.name, login: '01000000008'})
+  // The number on both children moves with the account, and an open review is out of date.
+  assert.deepEqual(moved.data.students.map(s => s.phone), ['01000000008', '01000000008', '01000000002'])
+  await assert.rejects(run({action: 'import', revision: old, input: file}), code('CONFLICT'))
+
+  type Report = Extract<AccountsResult, {kind: 'report'}>
+  const check = async (input: typeof file) => (await run({action: 'check', revision: revision(), input}) as unknown as Report).report
+  const report = await check(file)
+  assert.deepEqual(report.questions.map(q => [q.row, q.code, q.choice, q.options[0].detail]),
+    [[2, 'otherNumber', 'keep', '01000000008'], [3, 'otherNumber', 'keep', '01000000008']])
+  assert.equal(report.counts.guardians, 0)
+  await assert.rejects(run({action: 'import', revision: revision(), input: file}), code('INVALID'))
+  assert.equal((await run({action: 'list'})).accounts.filter(a => a.role === 'parent').length, 2)
+  // The manager can still add it on purpose.
+  const both = await run({action: 'import', revision: revision(), input: {...file, answers: [{row: 2, code: 'otherNumber', about: report.questions[0].about, choice: 'add'}]}})
+  assert.deepEqual(both.invites.map(i => [i.login, i.students]), [['01000000001', ['يوسف أحمد']]])
+  for (const answers of [[{row: 2, code: 'x', about: '', choice: 'add'}], [{row: 2, code: 'removed', choice: 'add'}], 'add'])
+    await assert.rejects(run({action: 'check', revision: revision(), input: {...file, answers} as never}), code('INVALID'))
+
+  // Unlinking is remembered too, survives a backup, and is forgotten when the manager links again.
+  const child = both.data.students[0].id
+  await run({action: 'unlink', id: family.accountId, was: was(family.accountId), studentId: child})
+  await run({action: 'unlink', id: both.invites[0].accountId, was: was(both.invites[0].accountId), studentId: child})
+  assert.deepEqual((await check(file)).questions.map(q => [q.row, q.code, q.choice]), [[2, 'removed', 'keep'], [3, 'otherNumber', 'keep']])
+  const dir = mkdtempSync(resolve('server', 'accounts-past-'))
+  t.after(() => rmSync(dir, {recursive: true, force: true, maxRetries: 3}))
+  await backupSchool(store, join(dir, 'copy.sqlite'))
+  const copy = new Store(join(dir, 'copy.sqlite'))
+  assert.equal(copy.db.prepare('SELECT count(*) AS n FROM former_guardians').get()!.n, 3)
+  copy.close()
+  await run({action: 'link', id: both.invites[0].accountId, was: was(both.invites[0].accountId), studentId: child})
+  assert.deepEqual((await check(file)).questions.map(q => q.row), [3])
+})
+
+test('two managers: an old screen never undoes a correction, and account changes make a review stale', async t => {
+  const {store, run, revision, was} = await school(t)
+  const first = await run({action: 'import', revision: revision(), input: file})
+  const family = first.invites.find(i => i.login === '01000000001')!, other = first.invites.find(i => i.login === '01000000002')!
+  const old = was(family.accountId), reviewed = revision()
+  await run({action: 'update', id: family.accountId, was: old, name: old.name, login: '01000000008'})
+  await assert.rejects(run({action: 'update', id: family.accountId, was: old, name: 'أحمد علي حسن', login: '01000000001'}), code('CONFLICT'))
+  assert.deepEqual([was(family.accountId).code, was(family.accountId).name], ['01000000008', 'أحمد علي'])
+  // The last-child warning depends on the other links.
+  const two = was(family.accountId)
+  await run({action: 'unlink', id: family.accountId, was: two, studentId: two.studentIds[0]})
+  for (const input of [{action: 'unlink', studentId: two.studentIds[1]}, {action: 'link', studentId: two.studentIds[0]}, {action: 'disable'}, {action: 'enable'}])
+    await assert.rejects(run({...input, id: family.accountId, was: two} as AccountsInput), code('CONFLICT'))
+  await assert.rejects(run({action: 'disable', id: family.accountId} as never), code('INVALID'))
+  assert.ok(revision() > reviewed)
+  const before = revision()
+  await run({action: 'disable', id: other.accountId, was: was(other.accountId)})
+  assert.ok(revision() > before)
+
+  // Invitations follow the team list and only go to people who can use them.
+  const teacher = first.invites.find(i => i.role === 'teacher')!, office = first.invites.find(i => i.role === 'coordinator')!
+  const people = store.read().people
+  store.write({collection: 'people', record: {...people.find(p => p.id === teacher.accountId)!, name: 'محمد سعيد حسن'}})
+  store.write({collection: 'people', record: {...people.find(p => p.id === office.accountId)!, active: false}})
+  assert.equal((await run({action: 'invite', ids: [teacher.accountId]})).invites[0].name, 'محمد سعيد حسن')
+  assert.equal(was(teacher.accountId).name, 'محمد سعيد حسن')
+  await assert.rejects(run({action: 'invite', ids: [office.accountId]}), code('INVALID'))
+  await run({action: 'unlink', id: family.accountId, was: was(family.accountId), studentId: two.studentIds[1]})
+  assert.deepEqual((await run({action: 'invite-pending'})).invites.map(i => i.accountId), [teacher.accountId])
+  await assert.rejects(run({action: 'create', revision: revision(), role: 'teacher', name: 'أ. محمد سعيد حسن', login: '01000000006', studentIds: []}), code('STAFF_EXISTS'))
+
+  // A guardian who signs in with a code never gets an invitation on the other guardian's phone.
+  const child = store.read().students.find(s => s.name === 'عمر خالد')!
+  assert.equal(child.phone, '01000000002')
+  const mother = await run({action: 'create', revision: revision(), role: 'parent', name: 'منى', login: 'mona-7', studentIds: [child.id]})
+  assert.equal(mother.invites[0].phone, undefined)
+})
+
+test('a new invitation never goes to a retired number, and older unlinks are still respected', async t => {
+  const {store, run, revision, was} = await school(t)
+  const first = await run({action: 'import', revision: revision(), input: file})
+  const family = first.invites.find(i => i.login === '01000000001')!
+  // The family signs in with a word from now on. The child's old contact number is not a safe address.
+  await run({action: 'update', id: family.accountId, was: was(family.accountId), name: family.name, login: 'family-alfa'})
+  const again = (await run({action: 'invite', ids: [family.accountId]})).invites[0]
+  assert.deepEqual([again.login, again.phone], ['family-alfa', undefined])
+
+  // Unlink, then change the number away and back: the removal stays.
+  const child = was(family.accountId).studentIds[0]
+  await run({action: 'update', id: family.accountId, was: was(family.accountId), name: family.name, login: '01000000001'})
+  await run({action: 'unlink', id: family.accountId, was: was(family.accountId), studentId: child})
+  for (const login of ['01000000008', '01000000001']) await run({action: 'update', id: family.accountId, was: was(family.accountId), name: family.name, login})
+  const questions = async () => (await run({action: 'check', revision: revision(), input: file}) as unknown as Extract<AccountsResult, {kind: 'report'}>).report.questions.map(q => [q.row, q.code, q.choice])
+  assert.deepEqual(await questions(), [[2, 'removed', 'keep']])
+  // The same after an upgrade from 1.1.0, which only kept the audit line.
+  store.db.exec('DELETE FROM former_guardians')
+  assert.deepEqual(await questions(), [[2, 'removed', 'keep']])
+
+  // Access changed by the server tool also makes a review stale.
+  const reviewed = revision()
+  setEnabled(store, family.accountId, false)
+  await assert.rejects(run({action: 'import', revision: reviewed, input: file}), code('CONFLICT'))
+
+  // Losing only the history from a backup is noticed.
+  const dir = mkdtempSync(resolve('server', 'accounts-partial-'))
+  t.after(() => rmSync(dir, {recursive: true, force: true, maxRetries: 3}))
+  const path = join(dir, 'copy.sqlite')
+  await backupSchool(store, path)
+  const copy = new Store(path)
+  copy.db.exec('DROP TABLE former_guardians; PRAGMA journal_mode=DELETE')
+  copy.close()
+  assert.throws(() => inspectBackup(path), {code: 'INVALID'})
 })

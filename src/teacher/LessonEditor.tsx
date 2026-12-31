@@ -3,12 +3,13 @@ import { View } from 'react-native'
 import { Save } from 'lucide-react-native'
 import type { Lesson, Student, T } from '../core/types'
 import { plusDays, today, uid } from '../core/time'
-import { completionTime } from '../core/lessonTime'
+import { completionTime, lessonEnded } from '../core/lessonTime'
 import { useLessonFinish } from './useLessonFinish'
 import { Button, Card, Choice, Empty, Field, NoticeBox, Row, Section, Stack, Txt, c } from '../ui'
 import { activityNames, changedMessage, column, DateField, Detail, FormPanel, grow, Line, List, matches, Options,
   rosterSearch, statusNames, studentFields, top, useTeacher } from './shared'
 import { replacementChanges, replacementError, restoreError } from '../postponements/model'
+import { makeupRosterChanged } from '../postponements/roster'
 import { retainSeason } from '../office/rules'
 import { conflict, lessonError, lessonRecord, validDate, validTime, type LessonInput } from './validation'
 
@@ -143,6 +144,12 @@ function Editor({ source, mode }: { source?: Lesson; mode: Mode }) {
   const error = JSON.stringify(initial) !== JSON.stringify(source) ? changedMessage(t)
     : original && locked.length && (original.activity === 'football') !== (form.activity === 'football')
       ? t('لا يمكن تغيير نوع التقييم بعد تسجيل الحضور.', 'Keep the same assessment type after recording attendance.')
+    : original && form.status === 'scheduled' && (original.status !== 'scheduled' ||
+      (original.date !== form.date || original.time !== form.time) && !lessonEnded(recordFor(original.id), Date.now())) &&
+      original.studentIds.some(id => scope.report(original.id, id)?.published)
+      ? t('نُشر حضور هذه الحصة، فلا يمكن نقلها لموعد آخر. أضف حصة جديدة.', 'Attendance for this lesson is published, so it cannot move. Add a new lesson instead.')
+    : original && makeupRosterChanged(data, recordFor(original.id))
+      ? t('هذه حصة تعويضية لطلاب محددين. ألغِها وأضف حصة جديدة لو تغيّر الطلاب.', 'This make-up belongs to specific students. Cancel it and add a new lesson if the students change.')
     : lessonError(form, new Set(candidates.map(s => s.id)), locked, t) ||
     (mode === 'edit' && original?.status === 'cancelled' && restoreError(data, recordFor(original.id), t)) ||
     (replacement && initial && replacementError(data, mode, initial, recordFor(original?.id ?? 'new-makeup'), reason, t)) ||

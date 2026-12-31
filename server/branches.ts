@@ -6,7 +6,28 @@ import type { Academy, Actor, Entry, Mutation, Notice } from '../src/core/types.
 import { receiptMatch } from '../src/finance/match.ts'
 import { allow, ApiError, check } from './errors.ts'
 import type { Store } from './store.ts'
+import { canonicalBranch } from '../src/core/branch.ts'
 import { id } from './validation.ts'
+
+// Version 1.1.0 and earlier stored the branch in the language of the form, so an
+// English application was missing from its coordinator's list. Extra spaces did the same. Give each place one name.
+export function repairBranches(store: Store) {
+  store.transaction(() => {
+    let changed = false
+    const academy = store.read()
+    const repair = (collection: 'students' | 'registrations' | 'entries', record: {id: string}, holder: {branch?: string}) => {
+      if (typeof holder.branch !== 'string' || canonicalBranch(holder.branch) === holder.branch) return
+      holder.branch = canonicalBranch(holder.branch)
+      store.write({collection, record} as Mutation)
+      store.audit(null, 'branch.name', collection, record.id)
+      changed = true
+    }
+    for (const row of academy.students) repair('students', row, row)
+    for (const row of academy.registrations) repair('registrations', row, row)
+    for (const row of academy.entries) repair('entries', row, row.fields)
+    if (changed) store.bump()
+  })
+}
 
 export type BranchScopes = ReadonlyMap<string, string>
 
@@ -28,7 +49,7 @@ export function configuredBranches(env: NodeJS.ProcessEnv, store: Store): Branch
       check(id(account) && !scopes.has(account) && coordinator.get(account))
       check(typeof branch === 'string' && branch.length && branch.length <= 160 && branch === branch.trim() &&
         branch.isWellFormed() && !/[*\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(branch))
-      scopes.set(account, branch)
+      scopes.set(account, canonicalBranch(branch))
     }
     return scopes
   } catch {

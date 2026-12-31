@@ -14,6 +14,11 @@ import { acceptsReceiptRequest } from '../src/requests/followUp.ts'
 import { prepareWithdrawals } from '../src/requests/withdrawal.ts'
 import { reviewStop } from '../src/requests/stops.ts'
 import { assignedLesson, linkGuardian } from './auth.ts'
+import { makeupRosterChanged } from '../src/postponements/roster.ts'
+import { movedExcuses } from '../src/requests/movedExcuses.ts'
+import { claimedBy } from '../src/requests/booking.ts'
+import { strandedClasses } from '../src/transfers/planner.ts'
+import { canonicalBranch } from '../src/core/branch.ts'
 import { branchActor, branchData, checkBranchChanges, coordinatorBranch, type BranchScopes } from './branches.ts'
 import { authorizeEntry, canReadEntry, isFinance, prepareEntry } from './entries.ts'
 import { allow, ApiError, check } from './errors.ts'
@@ -28,7 +33,7 @@ import { withBookingView } from '../src/requests/booking.ts'
 import { checkSubscription, checkStudentActivity } from './billing.ts'
 import { withBillingView } from '../src/billing/projection.ts'
 import { lessonTermHoldFor } from '../src/billing/access.ts'
-import { lessonStart, validLessonCompletions } from '../src/core/lessonTime.ts'
+import { lessonStart, lessonEnded, validLessonCompletions } from '../src/core/lessonTime.ts'
 import { teacherExcuses } from './teacherExcuses.ts'
 import { reservationEffects } from './reservations.ts'
 import { checkMakeupRequests } from './postponements.ts'
@@ -79,6 +84,12 @@ export function snapshot(actor: Actor, data: Academy, holds?: ReturnType<typeof 
 function project(actor: Actor, data: Academy, holds?: ReturnType<typeof attendanceHolds>, now = new Date()): Academy {
   const entries = data.entries.filter(e => isFinance(e.kind) ?
     finance.canReadFinance(actor, e, data) : canReadEntry(actor, e, data))
+    // Notes on a previous balance are for the office.
+    .map(e => {
+      if (actor.role !== 'parent' || e.kind !== 'balance') return e
+      const {note: _, ...fields} = e.fields
+      return {...e, fields}
+    })
   if (actor.role === 'manager') return {...data, entries}
   const work = data.work.filter(w => w.staffId === actor.id)
   if (actor.role === 'coordinator') {
@@ -340,6 +351,11 @@ function authorize(store: Store, actor: Actor, before: Academy, after: Academy, 
       if (old?.teacherId !== row.teacherId) check(!after.lessons.some(l => l.status === 'scheduled' &&
         l.studentIds.includes(row.id) && l.teacherId !== row.teacherId), 'Reassign or cancel scheduled lessons first.')
       if (!old) check(uniqueStudentByCode(after.students, row.code)?.id === row.id, 'Duplicate student code.')
+      row.branch = canonicalBranch(row.branch)
+      // A branch coordinator cannot see a class shared with another branch, so cannot judge this alone.
+      if (old && old.teacherId !== row.teacherId && actor.branchScope !== undefined &&
+        strandedClasses(before, old, stamp.getTime()).some(l => !l.studentIds.every(mine)))
+        throw new ApiError(403, 'TRANSFER_REVIEW', 'A manager needs to review this transfer.')
       break
     }
     case 'people': {
@@ -359,6 +375,12 @@ function authorize(store: Store, actor: Actor, before: Academy, after: Academy, 
     case 'lessons': {
       const old = before.lessons.find(l => l.id === row.id)
       allow(staff || (teacher && assignedLesson(actor, row) && (!old || assignedLesson(actor, old))))
+      if (teacher && old && row.status === 'scheduled' && (old.status !== 'scheduled' ||
+        (old.date !== row.date || old.time !== row.time) && !lessonEnded(row, stamp)))
+        check(!before.evaluations.some(e => e.lessonId === row.id && e.published), 'Attendance is published. Keep the original date.')
+      check(!makeupRosterChanged(before, row), 'Keep the students of this make-up lesson.')
+      if (row.status === 'scheduled' && (!old || old.status !== 'scheduled' || old.date !== row.date || old.time !== row.time || old.duration !== row.duration || old.teacherId !== row.teacherId))
+        check(!claimedBy(before, row), 'This time is reserved for a scheduled transfer.')
       if (row.status !== 'cancelled' && (!old || old.status === 'cancelled' || old.time !== row.time || old.date !== row.date))
         check(Number.isFinite(lessonStart(row)), 'Choose an unambiguous Cairo time.')
       check(activeTeacher(row.teacherId) || (old?.teacherId === row.teacherId && row.status === 'cancelled'))
@@ -530,6 +552,11 @@ export function save(store: Store, actor: Actor, before: Academy, input: unknown
   for (const m of effects) {
     store.write(m)
     store.audit(actor.id, 'booking', m.collection, m.record.id)
+  }
+  for (const m of movedExcuses(before, [...changes, ...effects], actor.id, now)) {
+    store.write(m)
+    store.audit(actor.id, 'excuse.moved', m.collection, m.record.id)
+    effects.push(m)
   }
   // Include side effects such as updated student contact details and the
   // confirmed booking. Receipt rejections can immediately release a seat.

@@ -35,6 +35,7 @@ export async function startSchool({ name = 'مدير الأكاديمية', logi
   const { Store } = await import('../../server/store.ts')
   const { listAccounts, issueInvite, startManager } = await import('../../server/accounts.ts')
   const { createApi } = await import('../../server/http.ts')
+  const { configuredBranches, repairBranches } = await import('../../server/branches.ts')
   const { serveSite } = await import('../../server/site.ts')
   const { groupCode } = await import('../../src/onboarding/activation.ts')
   const { phoneKey } = await import('../../src/onboarding/columns.ts')
@@ -45,11 +46,12 @@ export async function startSchool({ name = 'مدير الأكاديمية', logi
   mkdirSync(data, { recursive: true })
   const store = new Store(join(data, 'school.sqlite'), { create: true })
   try {
+    repairBranches(store)
     const managers = listAccounts(store).filter(account => account.role === 'manager' && account.enabled)
     // Until a manager has chosen a password, every start prints a fresh link.
     const invite = !managers.length ? startManager(store, name.trim(), phoneKey(login) ?? login.trim()) :
       managers.some(account => account.active) ? undefined : store.transaction(() => issueInvite(store, managers[0].id, store.read(), null))
-    const server = createApi(store, { origins: [origin], appUrl: origin + '/' })
+    const server = createApi(store, { branches: configuredBranches(process.env, store), origins: [origin], appUrl: origin + '/' })
     serveSite(server, directory)
     server.listen(number, '127.0.0.1')
     await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject) })

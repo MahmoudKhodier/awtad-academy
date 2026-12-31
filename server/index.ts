@@ -1,5 +1,5 @@
 import { ApiError, check } from './errors.ts'
-import { configuredBranches } from './branches.ts'
+import { configuredBranches, repairBranches } from './branches.ts'
 import { configuredMail } from './gmail.ts'
 import { configuredPush } from './push.ts'
 import { configuredIntegrations } from './integrations.ts'
@@ -15,6 +15,7 @@ try {
   check(Number.isInteger(port) && port > 0 && port < 65536, 'Invalid AWTAD_PORT.')
   const mail = configuredMail(process.env)
   const store = new Store(databasePath())
+  repairBranches(store)
   const server = createApi(store, {
     branches: configuredBranches(process.env, store),
     mailer: mail.mailer,

@@ -4,6 +4,9 @@ import { lessonLocked, overlap } from '../office/rules.ts'
 import { expired, reserved } from '../requests/booking.ts'
 import { cairoInstant } from '../requests/cairo.ts'
 
+import { makeupExists, participants } from './roster.ts'
+export { makeupExists, participants }
+
 export type Action = 'postpone' | 'makeup'
 export type Follow = 'tomorrow' | 'reviewed' | 'reopen'
 
@@ -14,19 +17,6 @@ function rosterFields(ids: string[]) {
   for (let i = 0; i < ids.length; i += 60)
     fields[i ? 'students' + i / 60 : 'students'] = JSON.stringify(ids.slice(i, i + 60))
   return fields
-}
-
-export function participants(entry: Entry): string[] {
-  try {
-    const ids: string[] = []
-    for (const key of ['students', 'students1', 'students2', 'students3', 'students4']) {
-      if (!entry.fields[key]) break
-      const part: unknown = JSON.parse(entry.fields[key])
-      if (!Array.isArray(part) || !part.length || !part.every(s => typeof s === 'string' && s)) return []
-      ids.push(...part)
-    }
-    return ids
-  } catch { return [] }
 }
 
 export function eventFields(action: Action, source: Lesson, lesson: Lesson, reason: string, emergency: boolean) {
@@ -64,13 +54,6 @@ export function visibleTo(actor: Actor, entry: Entry, data: Academy) {
   const local = new Set(data.students.filter(s => allowed.has(s.id) &&
     (teacher ? s.teacherId === actor.id : s.branch === actor.branchScope)).map(s => s.id))
   return [...ids, ...source.studentIds, ...lesson.studentIds].every(id => local.has(id))
-}
-
-export function makeupExists(data: Academy, sourceId: string, studentIds: string[], except?: string) {
-  return data.entries.some(e => e.kind === 'postponement' && e.id !== except &&
-    e.fields.action === 'makeup' && e.fields.sourceId === sourceId &&
-    participants(e).some(id => studentIds.includes(id)) &&
-    data.lessons.some(l => l.id === e.fields.lessonId && l.status !== 'cancelled'))
 }
 
 function makeupConflict(data: Academy, sourceId: string, ids: string[], t: T, except?: string) {

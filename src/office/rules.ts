@@ -1,16 +1,18 @@
 import { onlineHold } from '../core/attendance'
-import { bookingIssue, overlap } from '../requests/booking.ts'
+import { bookingIssue, claimedBy, overlap } from '../requests/booking.ts'
 import { destinationCheck, lessonLocked, seriesChoices } from '../requests/series.ts'
 export { byTime, lessonLocked, seriesChoices } from '../requests/series.ts'
 import { lessonStart } from '../core/lessonTime.ts'
 export { overlap }
 import type { Academy, Actor, Lesson, Mutation, Person, Registration, Student, Subscription, T, Ticket, WorkEntry } from '../core/types'
+import { canonicalBranch } from '../core/branch'
 import { digits, plusDays, today } from '../core/time'
 import { canonicalCode, uniqueStudentByCode } from '../core/codes.ts'
 import { activityPlan, activityWarning, subscriptionIssue } from '../billing/guards'
 import { acceptsReceiptRequest } from '../requests/followUp'
 import { withdrawalIssue } from '../requests/withdrawal'
 import { reviewStop, stopIssue } from '../requests/stops'
+import { makeupRosterChanged } from '../postponements/roster'
 export { digits } from '../core/time'
 
 export type Result = Mutation[] | string
@@ -65,7 +67,7 @@ export type PauseOnMove = {termId:string; revision:number}
 export function saveStudent({data,t,actor}:Context, draft:Student, transferLink='', pause?:PauseOnMove):Result {
   if (!officeRole(actor)) return denied(t)
   const original = data.students.find(s => s.id === draft.id)
-  const student = {...draft,name:draft.name.trim(),nameEn:draft.nameEn.trim(),code:draft.code.trim(),email:draft.email.trim()}
+  const student = {...draft,name:draft.name.trim(),nameEn:draft.nameEn.trim(),code:draft.code.trim(),email:draft.email.trim(),branch:canonicalBranch(draft.branch)}
   if (original && (original.email !== student.email || original.code !== student.code))
     return t('تغيير البريد يحتاج إلى طلب مُراجع. لا يمكن تعديل الرمز.', 'Email changes require a reviewed request. The code cannot change.')
   if (!student.name || student.name.length > 160) return t('أدخل اسم الطالب.', 'Enter a student name.')
@@ -182,6 +184,12 @@ export function scheduleChanges({data,t,actor}:Context, batch:Lesson[]):Result {
     if (!integer(lesson.duration,1,720)) return t('أدخل مدة من 1 إلى 720 دقيقة.', 'Enter a duration from 1 to 720 minutes.')
     if (!validMeeting(lesson.meetingUrl) || !validMeeting(lesson.browserUrl))
       return t('استخدم رابط HTTPS من Zoom أو Google Meet أو Microsoft Teams.', 'Use an HTTPS link from Zoom, Google Meet or Microsoft Teams.')
+    if (makeupRosterChanged(data,lesson)) return t('هذه حصة تعويضية لطلاب محددين. ألغِها وأضف حصة جديدة لو تغيّر الطلاب.',
+      'This make-up belongs to specific students. Cancel it and add a new lesson if the students change.')
+    const retimed = !existing || existing.status !== 'scheduled' || existing.date !== lesson.date || existing.time !== lesson.time ||
+      existing.duration !== lesson.duration || existing.teacherId !== lesson.teacherId
+    if (retimed && claimedBy(data,lesson)) return t('هذا الموعد محجوز لنقل طالب مجدول. اختر وقتًا آخر أو راجع النقل أولًا.',
+      'This time is reserved for a scheduled student transfer. Choose another time or review the transfer first.')
     const conflict = others.find(l => overlap(lesson,l))
     if (conflict) return t(
       'يتعارض موعد المعلم أو أحد الطلاب مع حصة «'+conflict.title+'» في '+conflict.date+'، '+conflict.time+'.',

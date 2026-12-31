@@ -111,6 +111,8 @@ export function setAccess(store: Store, accountId: string, enabled: boolean, act
   check(store.db.prepare('UPDATE accounts SET enabled=? WHERE id=?').run(Number(enabled), accountId).changes,
     'Unknown account.')
   store.revoke(accountId)
+  // An import reviewed before this change must be reviewed again.
+  store.bump()
   store.audit(actor, (actor ? 'accounts.' : 'admin.') + (enabled ? 'enable' : 'disable'), 'accounts', accountId)
 }
 

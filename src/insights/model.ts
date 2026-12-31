@@ -1,4 +1,5 @@
-import { clockAt, isoOrder, minutesUntil, plusDays, shiftMonth, today } from '../core/time'
+import { heldLesson, lessonClock } from '../core/lessonTime'
+import { clockAt, isoOrder, plusDays, shiftMonth, today } from '../core/time'
 import type { Academy, Actor, Entry, Lesson, Student, Subscription, Ticket } from '../core/types'
 import { activeOffice } from '../office/rules'
 import { loggedTime, visibleLog } from './minutes'
@@ -92,11 +93,11 @@ export function teachingTime(data:Academy, month:string) {
 
 // A live review of dates 1–27. The records can be corrected later, so it is
 // neither a historical snapshot nor an operation that closes an accounting period.
-export function closingReview(data:Academy, actor:Actor, month:string, now=clockAt()) {
+export function closingReview(data:Academy, actor:Actor, month:string, now:{date:string;time:string;stamp?:number}=lessonClock()) {
   const start = month+'-01', cutoff = month+'-27', end = cutoff < now.date ? cutoff : now.date
   const inPeriod = (date:string) => start <= date && date <= end
   const lessons = data.lessons.filter(l => l.status !== 'cancelled' && inPeriod(l.date) &&
-    (l.status === 'complete' || l.date < now.date || minutesUntil(l.date,l.time,now)+l.duration <= 0))
+    heldLesson(l,now))
   const byId = new Map(lessons.map(l => [l.id,l]))
   const published = new Map<string,Set<string>>()
   for (const e of data.evaluations) {

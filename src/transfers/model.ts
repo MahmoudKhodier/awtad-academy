@@ -2,7 +2,7 @@ import type { Academy, Actor, Entry, Mutation, Student } from '../core/types'
 import { applyBatch } from '../core/records.ts'
 import { clockAt, uid } from '../core/time.ts'
 import { isAmount, isCurrency, minorUnits, type Currency } from '../finance/money.ts'
-import { planFields, search, type Choice, type Reason } from './planner.ts'
+import { planFields, search, strandedClasses, type Choice, type Reason } from './planner.ts'
 
 export const isTransfer=(kind:string)=>['studentTransfer','transferSplit','teacherCoordinator'].includes(kind)
 const teacher=(data:Academy,id?:string)=>data.people.some(p=>p.id===id && p.active && p.role==='teacher')
@@ -124,6 +124,9 @@ function execute(data:Academy,plan:Entry,now:Date):Mutation[] {
   if (typeof choice==='string') return [{collection:'entries',record:{...plan,updatedAt,
     fields:{...plan.fields,status:'blocked',reason:choice}}}]
   const student=data.students.find(s=>s.id===plan.studentId)!
+  // Wait for classmates' reports. If they are still missing when the first moved
+  // lesson starts, the ordinary check above stops the transfer as late.
+  if (strandedClasses(data,student,now.getTime()).length) return []
   const changes:Mutation[]=[{collection:'students',record:{...student,teacherId:choice.id}}]
   for (const {lesson,time} of choice.moves) {
     const {meetingId,meetingUrl,browserUrl,...rest}=lesson

@@ -5,7 +5,7 @@ import { money, type Currency } from '../finance/money'
 import { Columns, DayInput, Facts, Filters, Hint, ListRow, Rows, Title, join, staffName, timestamp, useSave, type P } from '../office/common'
 import { Button, Card, Choice, Field, NoticeBox, Row, Stack, Tag } from '../ui'
 import { approve, cancel, canRead, checkedChanges, schedule, splitAmount } from './model'
-import { readMoves, search } from './planner'
+import { readMoves, search, strandedClasses } from './planner'
 
 function explain(t:T,issue:string) {
   switch (issue) {
@@ -36,6 +36,12 @@ function Shares({p,plan,split}:{p:P;plan:Entry;split:Entry['fields']}) {
       [staffName(p,plan.staffId!),money(split.next,split.currency)]]}/>
     <Hint>{t('سجل للمراجعة اليدوية فقط. لا يغيّر الرواتب ولا يصرف أي مبلغ.','For manual review only. This does not adjust payroll or send money.')}</Hint>
   </Stack>
+}
+
+function Unfinished({p,student}:{p:P;student:Student}) {
+  const classes=strandedClasses(p.data,student)
+  return classes.length ? <NoticeBox text={p.t('حصص جماعية سابقة ينقصها تقرير لزملاء الطالب: ','Past group lessons missing a classmate’s report: ')+classes.length+
+    p.t('. ينتظر النقل المجدول حتى ينشرها المعلم الحالي، ويتوقف لو بدأت أول حصة قبل ذلك.','. The scheduled transfer waits until the current teacher publishes them, and stops if the first lesson starts before that.')}/> : null
 }
 
 function Details({p,plan}:{p:P;plan:Entry}) {
@@ -97,6 +103,7 @@ function Wizard({p,student}:{p:P;student:Student}) {
       <NoticeBox text={explain(t,result.issue)}/>
       {result.issue==='unavailable' && <Button variant="outline" label={t('مراجعة المواعيد المتاحة','Check teacher availability')} onPress={()=>p.go('availability')}/>}
     </> : <>
+      <Unfinished p={p} student={student}/>
       <Title>{t('٢. اختر معلمًا','2. Choose a teacher')}</Title>
       <Hint>{t('نفس الأيام والمدد، بترتيب أقل فرق إجمالي في المواعيد.','Same dates and durations, ranked by total minutes changed.')}</Hint>
       <Rows p={p} items={result.choices} limit={6} empty="" render={(c,i)=>{
@@ -151,6 +158,7 @@ function RecordCard({p,plan}:{p:P;plan:Entry}) {
         onPress={()=>p.go('schedule')}/>}
     {(pending || open) && <>
       <Details p={p} plan={plan}/>
+      {pending && data.students.filter(s=>s.id===plan.studentId).map(s=><Unfinished key={s.id} p={p} student={s}/>)}
       <Hint>{join(t('جدوله','Scheduled by'),staffName(p,plan.authorId),timestamp(lang,plan.createdAt),
         plan.fields.cancelledBy && staffName(p,plan.fields.cancelledBy),plan.updatedAt && timestamp(lang,plan.updatedAt))}</Hint>
       {split && <Stack>

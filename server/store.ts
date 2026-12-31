@@ -29,7 +29,7 @@ export function reserveDatabaseFile(path: string) {
 export const schemaVersion = 4
 const servicesSchema = guardianSchema + pushSchema + integrationSchema + 'PRAGMA user_version=4;'
 
-// Optional short-lived rows, so existing v4 backups remain valid. Check their structure
+// Added within v4, so existing v4 backups remain valid. Check their structure
 // when present and install it when opening an older school for writing.
 const retrySchema = `
   CREATE TABLE IF NOT EXISTS registration_retries (
@@ -39,8 +39,27 @@ const retrySchema = `
   CREATE TABLE IF NOT EXISTS account_activations (
     account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, digest BLOB NOT NULL UNIQUE, expires INTEGER NOT NULL
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS former_guardians (
+    student_id TEXT NOT NULL, account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, code TEXT NOT NULL,
+    PRIMARY KEY (student_id, account_id, code)
+  ) STRICT;
+  CREATE TRIGGER IF NOT EXISTS former_guardian_number AFTER UPDATE OF code ON accounts WHEN NEW.role='parent' AND NEW.code<>OLD.code
+  BEGIN
+    INSERT OR IGNORE INTO former_guardians SELECT student_id,NEW.id,OLD.code FROM guardians WHERE account_id=NEW.id;
+    DELETE FROM former_guardians WHERE account_id=NEW.id AND code=NEW.code
+      AND student_id IN (SELECT student_id FROM guardians WHERE account_id=NEW.id);
+  END;
+  CREATE TRIGGER IF NOT EXISTS former_guardian_unlinked AFTER DELETE ON guardians
+  BEGIN
+    INSERT OR IGNORE INTO former_guardians SELECT OLD.student_id,id,code FROM accounts WHERE id=OLD.account_id;
+  END;
+  CREATE TRIGGER IF NOT EXISTS former_guardian_linked AFTER INSERT ON guardians
+  BEGIN
+    DELETE FROM former_guardians WHERE student_id=NEW.student_id AND code=(SELECT code FROM accounts WHERE id=NEW.account_id);
+  END;
 `
-const optionalTables = ['registration_retries', 'account_activations']
+const optionalTables = ['registration_retries', 'account_activations', 'former_guardians',
+  'trigger:former_guardian_number', 'trigger:former_guardian_unlinked', 'trigger:former_guardian_linked']
 
 const schema = `
   CREATE TABLE academy (singleton INTEGER PRIMARY KEY CHECK(singleton=1), revision INTEGER NOT NULL) STRICT;
@@ -134,6 +153,9 @@ export function validateSchool(db: DatabaseSync) {
   const version = db.prepare('PRAGMA user_version').get()!.user_version
   check(version === 1 || version === 2 || version === 3 || version === schemaVersion, 'Unsupported or uninitialized database. Check the backup before restoring.')
   const actual = schoolLayout(db)
+  // A backup from before number history has none of these. A partial set means it was lost.
+  const history = optionalTables.filter(name => name.includes('former_guardian'))
+  check(history.every(name => actual.has(name)) || !history.some(name => actual.has(name)), 'Incomplete school database. Check the backup before restoring.')
   for (const [table, layout] of expectedLayout(version)) {
     if (optionalTables.includes(table) && !actual.has(table)) continue
     check(actual.get(table) === layout, 'Incomplete school database. Check the backup before restoring.')

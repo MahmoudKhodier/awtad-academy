@@ -38,7 +38,7 @@ export function studentInfo(p:FamilyProps,now:FamilyClock=lessonClock()){
   return details
  }).sort(isoOrder)
  const lessonById=new Map(lessons.map(l=>[l.id,l]))
- const reports=data.evaluations.filter(r=>r.studentId===student.id&&r.published&&lessonById.has(r.lessonId))
+ const reports=data.evaluations.filter(r=>r.studentId===student.id&&r.published&&!['cancelled',undefined].includes(lessonById.get(r.lessonId)?.status))
   .map(r=>lessonReport(r,lessonById.get(r.lessonId)!))
   .sort((a,b)=>isoOrder(lessonById.get(b.lessonId)!,lessonById.get(a.lessonId)!))
  const plan=visible?data.plan.filter(x=>x.studentId===student.id).sort((a,b)=>a.date.localeCompare(b.date)):[]

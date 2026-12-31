@@ -1,3 +1,4 @@
+import { duplicateMakeup, linkedMakeup } from '../postponements/roster.ts'
 import type { Academy, Actor, Entry, Lesson, Mutation, Ticket } from '../core/types'
 import { clockAt } from '../core/time.ts'
 import { lessonEnded, lessonStart } from '../core/lessonTime.ts'
@@ -7,7 +8,7 @@ import { advance, appointments, sameTime } from './calendar.ts'
 import { cairoInstant } from './cairo.ts'
 import { familyScope } from './scope.ts'
 import { changeTerms } from './terms.ts'
-import { activeReviewTerm, awaitingRenewal, bookingIssue, bookingSource, bookingTerm, evidence, expired, heldLessons, matchesReceipt, proofWindowMs, reservation,
+import { claimedBy, activeReviewTerm, awaitingRenewal, bookingIssue, bookingSource, bookingTerm, evidence, expired, heldLessons, matchesReceipt, proofWindowMs, reservation,
   recordId, validBooking, type Booking } from './booking.ts'
 import { validFeeEdit } from './feeWindows.ts'
 import { destinationCheck, moveSources } from './series.ts'
@@ -54,6 +55,8 @@ function direct(before:Academy,after:Academy,t:Ticket,actor:Actor,now:Date):Muta
   requireBooking(scope && source && date && time && !lessonLocked(before,source) && !t.batchId &&
     source.studentIds.every(id=>before.students.some(s=>s.id===id && s.teacherId===source.teacherId)))
   const original=cairoInstant(source.date,source.time), next=cairoInstant(date,time)
+  // Splitting a group make-up would separate it from the students it is owed to.
+  requireBooking(source.studentIds.length===1 || !linkedMakeup(before,source.id))
   requireBooking(original && original-now.getTime()>=21600000 && next && next>now.getTime())
   const calendar={...scope,data:before,bookingView:undefined}
   const offers=appointments(calendar,{move:'temporary',starts:'',duration:source.duration,lesson:source,instant:true},date,1,{...clockAt(now),stamp:now.getTime()})
@@ -149,12 +152,19 @@ export function bookingEffects(before:Academy,after:Academy,changes:Mutation[],a
   for (const t of tickets) {
     const old=before.tickets.find(prev=>prev.id===t.id)
     requireBooking(t.appliedLessonIds===undefined)
+    if (t.kind==='makeup' && (t.status==='pending' || t.status==='approved')) requireBooking(!duplicateMakeup(after,t))
     if (old) {
       requireBooking(sameBooking(old.booking,t.booking))
       if (t.status==='approved' && (t.kind==='change' || t.kind==='makeup')) {
         const issue=destinationCheck(after,t.studentId)
         for (const m of changes) if (m.collection==='lessons' && m.record.studentIds.includes(t.studentId))
           requireBooking(!issue(m.record))
+      }
+      if (t.kind==='makeup' && t.status==='approved') {
+        // Remember which lesson pays this debt, so its student cannot be replaced later.
+        const made=changes.flatMap(m=>m.collection==='lessons' && !before.lessons.some(l=>l.id===m.record.id) &&
+          m.record.studentIds.length===1 && m.record.studentIds[0]===t.studentId ? [m.record.id] : [])
+        if (made.length===1) effects.push({collection:'tickets',record:{...t,appliedLessonIds:made}})
       }
       if (!t.booking) continue
       const proof=evidence(t,after.entries,now.getTime())
@@ -214,7 +224,7 @@ export function bookingEffects(before:Academy,after:Academy,changes:Mutation[],a
   const final=effects.length?applyBatch(after,effects):after
   const edited=new Set([...changes,...effects].flatMap(m=>m.collection==='lessons'?[m.record.id]:[]))
   for (const m of effects) if (m.collection==='lessons')
-    requireBooking(!final.lessons.some(l=>l.id!==m.record.id && overlap(l,m.record)))
+    requireBooking(!final.lessons.some(l=>l.id!==m.record.id && overlap(l,m.record)) && !claimedBy(before,m.record))
   if (edited.size || created.size) checkHolds(before,final,edited,created,now)
   return effects
 }

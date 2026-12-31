@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { FileSpreadsheet, KeyRound, UserPlus } from 'lucide-react-native'
 import type { Student } from '../core/types'
+import { heldLesson } from '../core/lessonTime'
 import { nextClasses, today, uid } from '../core/time'
 import { Button, Card, Choice, Field, NoticeBox, Row, Stack, Tag, Txt } from '../ui'
 import { activityPlan, activityWarning } from '../billing/guards'
@@ -11,6 +12,7 @@ import { byTime, digits, saveStudent, type PauseOnMove } from './rules'
 import { Transfer } from '../transfers/Transfer'
 import { Responsibilities } from '../transfers/Responsibilities'
 import { canRead } from '../transfers/model'
+import { strandedClasses } from '../transfers/planner'
 import { OfficeBalance } from '../balance/Office'
 import { Subscriptions, TermStatus } from './subscriptions'
 
@@ -97,6 +99,10 @@ function StudentForm({p,student,close}:{p:P;student?:Student;close:()=>void}) {
   const scheduled = base && data.entries.some(e=>e.kind==='studentTransfer' && e.studentId===base.id && e.fields.status==='scheduled')
   const moving = base && base.teacherId !== draft.teacherId
   const sessions = data.lessons.filter(l => l.studentIds.includes(draft.id) && l.status === 'scheduled').sort(byTime)
+  const stranded = moving ? strandedClasses(data,base).length : 0
+  const [leave,setLeave] = useState(false)
+  const unreported = moving ? data.lessons.filter(l => l.teacherId===base.teacherId && l.studentIds.includes(base.id) && heldLesson(l) &&
+    !data.evaluations.some(e => e.lessonId===l.id && e.studentId===base.id && e.published)).length : 0
   function submit() {
     const result = (moving && scheduled && t('ألغِ النقل المجدول أولًا.','Cancel the scheduled transfer first.')) ||
       stale(t,base,data.students.find(s => s.id === draft.id)) || (moving && stale(t,originalSessions,sessions)) ||
@@ -121,6 +127,7 @@ function StudentForm({p,student,close}:{p:P;student?:Student;close:()=>void}) {
       <Field label={t('الفرع','Branch')} value={draft.branch} maxLength={160} editable={p.actor.branchScope===undefined} onChangeText={branch => update({branch})}/>
       <Field label={t('المستوى','Level')} value={draft.level} maxLength={160} onChangeText={level => update({level})}/>
     </Columns>
+    {base && !p.demo && <Hint>{t('الهاتف هنا للتواصل فقط. رقم دخول ولي الأمر يغيّره المدير من «الحسابات والدعوات».','This phone is for contact only. A manager changes the guardian’s sign-in number in Accounts and invitations.')}</Hint>}
     <ActivityInput t={t} value={draft.activity} onChange={activity => {setPause(undefined);update({activity})}}/>
     {open && <Stack gap={8}>
       <NoticeBox text={activityWarning(t)}/>
@@ -139,12 +146,17 @@ function StudentForm({p,student,close}:{p:P;student?:Student;close:()=>void}) {
         value={transferLink} keyboardType="url" autoCapitalize="none" maxLength={2048} onChangeText={setTransferLink}/>}
       <Facts items={[[t('المعلم السابق','Previous teacher'),staffName(p,base.teacherId)],[t('المعلم الجديد','New teacher'),staffName(p,draft.teacherId)],
         [t('حصص مجدولة','Scheduled lessons'),sessions.length]]}/>
+      {!!unreported && <NoticeBox text={t('حصص سابقة دون تقرير منشور: ','Past lessons without a published report: ')+unreported+
+        t('. اطلب من المعلم السابق نشرها قبل النقل، لأنه لن يرى الطالب بعده.','. Ask the previous teacher to publish them first, as they will not see this student afterwards.')}/>}
+      {!!stranded && <NoticeBox text={t('حصص جماعية سابقة ينقصها تقرير لزملاء الطالب: ','Past group lessons missing a classmate’s report: ')+stranded+
+        t('. بعد النقل لن يستطيع المعلم السابق إكمالها. الأفضل نشرها أولًا.','. After the transfer the previous teacher cannot finish them. It is better to publish them first.')}/>}
+      {!!stranded && <Choice disabled={busy} selected={leave} label={t('انقل الطالب رغم ذلك','Transfer anyway')} onPress={()=>setLeave(!leave)}/>}
       {sessions.some(l => l.studentIds.length > 1) && <NoticeBox tone="error" text={t('يجب فصل الطالب من الحصص الجماعية أولاً.', 'Remove the student from scheduled groups first.')}/>}
       {!!sessions.length && <Rows p={p} items={sessions} limit={4} empty="" render={l => <Hint>{join(lessonName(p.lang,l),lessonWhen(p.lang,l))}</Hint>}/>}
     </Stack>}
     {issue}
     <Row wrap>
-      <Button disabled={busy || !!open && !confirmed} label={moving ? t('حفظ ونقل الطالب','Save and transfer') : t('حفظ الطالب','Save student')} onPress={submit}/>
+      <Button disabled={busy || !!open && !confirmed || !!stranded && !leave} label={moving ? t('حفظ ونقل الطالب','Save and transfer') : t('حفظ الطالب','Save student')} onPress={submit}/>
       <Button disabled={busy} variant="outline" label={t('إلغاء','Cancel')} onPress={close}/>
     </Row>
     {!base && <Hint>{t('ينشئ ملفًا دراسيًا فقط. بعد الحفظ، يضيف المدير حساب ولي الأمر من ملف الطالب.', 'This creates a student record only. After saving, a manager can add the family account from the student profile.')}</Hint>}

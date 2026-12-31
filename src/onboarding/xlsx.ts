@@ -3,8 +3,8 @@ import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate'
 /** Plain cell text by sheet. Rows keep their Excel numbers, so row 7 is rows[6]. */
 export type Sheet = {name:string; rows:string[][]}
 export class SheetError extends Error {
-  readonly reason:'format'|'size'|'locked'
-  constructor(reason:'format'|'size'|'locked') {super(reason); this.reason = reason}
+  readonly reason:'format'|'size'|'locked'|'quote'
+  constructor(reason:'format'|'size'|'locked'|'quote') {super(reason); this.reason = reason}
 }
 const maxFile = 8*1024*1024, maxPart = 48*1024*1024
 const maxRows = 5000, maxColumns = 60
@@ -106,7 +106,9 @@ export function readWorkbook(bytes:Uint8Array):Sheet[] {
         const raw = text(Array.from(elements(body,'v'))[0]?.[2] ?? '')
         const type = attribute(cellTag,'t')
         const value = type==='s' ? shared[Number(raw)] ?? '' : type==='inlineStr' ? strings(body) :
-          type==='b' ? (raw==='1'?'1':'0') : type==='str' || type==='e' || type==='d' || !raw ? raw :
+          type==='b' ? (raw==='1'?'TRUE':'FALSE') :
+          // A formula that was never calculated is a mistake to show, not an empty cell.
+          !raw && type!=='e' && /<(?:\w+:)?f[\s>]/.test(body) ? '='+text(Array.from(elements(body,'f'))[0]?.[2] ?? '') : type==='str' || type==='e' || type==='d' || !raw ? raw :
           dates.has(Number(attribute(cellTag,'s'))) ? serialDay(Number(raw),from1904) : plain(raw)
         row[index] = value.trim()
       }
@@ -119,7 +121,7 @@ export function readWorkbook(bytes:Uint8Array):Sheet[] {
 function plain(raw:string) {
   const value = Number(raw)
   if (!Number.isFinite(value)) return raw
-  return Number.isInteger(value) ? BigInt(Math.round(value)).toString() : String(Number(value.toPrecision(12)))
+  return Number.isInteger(value) ? BigInt(Math.round(value)).toString() : String(Number(value.toPrecision(15)))
 }
 
 /** Cells copied from Excel or Google Sheets arrive as tab separated text. */
@@ -141,6 +143,8 @@ export function readPasted(input:string):Sheet[] {
     else if (letter==='\n') {end(); rows.push([])}
     else if (letter!=='\r') cell += letter
   }
+  // Everything after an unclosed quote would silently become one cell.
+  if (quoted) throw new SheetError('quote')
   end()
   if (rows.length>maxRows) throw new SheetError('size')
   return [{name:'',rows}]

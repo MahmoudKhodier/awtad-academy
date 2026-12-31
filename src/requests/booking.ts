@@ -1,3 +1,4 @@
+import { claims } from '../transfers/claims.ts'
 import type { Academy, Actor, Entry, Lesson, Mutation, Ticket } from '../core/types'
 import { clockAt, minuteOfDay, parseDate, plusDays, weekday } from '../core/time.ts'
 import { isAmount, isCurrency, type Currency } from '../finance/money.ts'
@@ -172,12 +173,17 @@ export function reserved(data:Academy,now=Date.now(),offers=false,except?:string
   return data.tickets.flatMap(t=>t.id===except?[]:reservation(data,t,now,offers))
 }
 
+/** Another student's scheduled transfer already has this teacher at this time. */
+export function claimedBy(data:Academy,lesson:Lesson) {
+  return claims(data).some(c=>c.id!==lesson.id && c.teacherId===lesson.teacherId && overlap(c,lesson))
+}
+
 export function competing(a:Lesson,b:Lesson) {
   return !!a.id && a.id===b.id || overlap(a,b)
 }
 
 export function blockedTimes(data:Academy,studentId:string,now:number,view?:BookingView,except?:string) {
-  const blocks=reserved(data,now,true,except)
+  const blocks=[...reserved(data,now,true,except),...claims(data,studentId)]
   for (const b of view?.busy??[]) {
     if (b.studentId && b.studentId!==studentId) continue
     blocks.push({...b,id:'',studentIds:[],activity:'online',title:'',titleEn:'',status:'scheduled'})
@@ -427,8 +433,10 @@ export function withBookingView(actor:Actor,data:Academy,now=new Date(),scoped?:
     linked.has(t.studentId)).map(t=>JSON.stringify([t.studentId,t.lessonId])))
   const holds=reserved(data,now.getTime(),true)
   const protectedIds=new Set(holds.map(l=>l.id).filter(Boolean)), protectedLessons:string[]=[]
-  const reservedRows=new Set(holds)
-  for (const l of [...data.lessons,...holds]) {
+  // Say only that the teacher is busy, never who is moving.
+  const promised=claims(data).map((l):Lesson=>({...l,id:'',studentIds:[]}))
+  const reservedRows=new Set([...holds,...promised])
+  for (const l of [...data.lessons,...holds,...promised]) {
     if (l.status==='cancelled' || l.date<previous) continue
     const child=l.studentIds.find(id=>linked.has(id))
     if (!child && !teachers.has(l.teacherId)) continue

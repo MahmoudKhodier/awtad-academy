@@ -5,6 +5,7 @@ import { accountsRoute, activate, checkActivation } from './accounts.ts'
 import { authenticate, login, throttle } from './auth.ts'
 import { coordinatorBranch, type BranchScopes } from './branches.ts'
 import { ApiError, allow, authenticated, check } from './errors.ts'
+import { canonicalBranch } from '../src/core/branch.ts'
 import { EmailLogin, type Mailer } from './email.ts'
 import { GoogleLogin, type GoogleProvider } from './google.ts'
 import { publicOpenings } from './publicOpenings.ts'
@@ -37,7 +38,7 @@ function register(store: Store, input: unknown) {
       const prior = store.db.prepare('SELECT receipt FROM registration_retries WHERE digest=?').get(digest)
       if (prior) return {id: prior.receipt}
     }
-    const record = {...submission, id: randomUUID(), createdAt: new Date(now).toISOString()}
+    const record = {...submission, branch: canonicalBranch(submission.branch), id: randomUUID(), createdAt: new Date(now).toISOString()}
     store.write({collection: 'registrations', record})
     store.bump()
     store.audit(null, 'register', 'registrations', record.id)

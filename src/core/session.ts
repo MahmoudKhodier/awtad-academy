@@ -13,6 +13,7 @@ import {validLessonCompletions} from './lessonTime'
 import {prepareWithdrawals} from '../requests/withdrawal'
 import {assertDemoBilling} from '../billing/guards'
 import {demoBookings} from '../requests/reservations'
+import {withMovedExcuses} from '../requests/movedExcuses'
 import {allowsRequiredUpdates} from '../requirements/model'
 import {clearPushDevice, type PushRequest} from '../push/client'
 import type {GuardianRequest, GuardianResult} from '../guardians/client'
@@ -58,6 +59,7 @@ function explain(error:unknown,t:T){
    case 'UNAUTHORIZED':return t('تعذّر الدخول. راجع البيانات أو سجّل الدخول من جديد.','Check the details or sign in again.')
    case 'ACCESS_REVOKED':return t('تغيّرت صلاحية الحساب. راجع الإدارة قبل تسجيل الدخول مجددًا.','Account access changed. Contact the office before signing in again.')
    case 'SCOPE_CHANGED':return t('تغيّرت السجلات المتاحة لك. عرضنا البيانات الحالية ولم يُحفظ التعديل.','Your available records changed. The latest records are shown. Your edit was not saved.')
+   case 'TRANSFER_REVIEW':return t('للطالب حصص جماعية سابقة لم تكتمل تقاريرها، وفيها طلاب من فرع آخر. اطلب من المدير إتمام النقل.','This student has unfinished group lessons with students from another branch. Ask a manager to make this transfer.')
    case 'MANAGER_REVIEW':return t('يحتاج هذا الإيصال إلى مراجعة المدير. لم يُعتمد ولم يُضف للإيرادات.','A manager needs to review this receipt. It was not approved or counted as income.')
    case 'ACTIVATION':return t('كود التفعيل غير صحيح أو استُخدم أو انتهت مدته. اطلب من الأكاديمية كودًا جديدًا.','This code is wrong, already used or expired. Ask the academy for a new one.')
    case 'PASSWORD':return t('اختر كلمة مرور أطول وأصعب في التخمين.','Choose a longer password that is harder to guess.')
@@ -273,7 +275,7 @@ export function useSession(cancelReminders?:()=>Promise<void>){
    const now=new Date()
    if(!prepareWithdrawals(base,changes,actor,now))throw new Error('INVALID')
    if(!validLessonCompletions(base,changes,now))throw new Error('INVALID')
-   const applied=applyBatch(base,demoBookings(base,changes,actor,now))
+   const applied=applyBatch(base,withMovedExcuses(base,demoBookings(base,changes,actor,now),actor.id,now))
    assertDemoBilling(base,applied,changes,now)
    const next=maintainSchool(applied,now).data
    next.revision=base.revision+1

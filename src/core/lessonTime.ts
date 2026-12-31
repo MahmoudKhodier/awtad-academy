@@ -81,6 +81,11 @@ export function lessonEnded(lesson: TimedLesson, now: LessonClock) {
   return lessonEnd(lesson) <= lessonStamp(now)
 }
 
+/** A class that took place, with or without its attendance recorded. */
+export function heldLesson(lesson: TimedLesson & Pick<Lesson, 'status'>, now: LessonClock = Date.now()) {
+  return lesson.status === 'complete' || lesson.status === 'scheduled' && lessonEnded(lesson, now)
+}
+
 // Editing the duration or backdating in the same save cannot bypass the original end.
 export function completionTime(lesson: TimedLesson, old?: TimedLesson) {
   const end = lessonEnd(lesson)

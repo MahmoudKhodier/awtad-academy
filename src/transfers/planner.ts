@@ -1,7 +1,10 @@
 import type { Academy, Entry, Lesson, Student } from '../core/types'
-import { clockAt, isoOrder, minuteOfDay, parseDate, weekday } from '../core/time.ts'
+import { clockAt, isoOrder, minuteOfDay, parseDate, plusDays, weekday } from '../core/time.ts'
 import { validSlot, validTime } from '../faculty/calendar.ts'
-import { reserved, requiresReview } from '../requests/booking.ts'
+import { heldLesson, lessonEnd } from '../core/lessonTime.ts'
+import { overlap, reserved, requiresReview } from '../requests/booking.ts'
+import { claims, readMoves } from './claims.ts'
+export { readMoves } from './claims.ts'
 import { cairoInstant } from '../requests/cairo.ts'
 
 export type Move = { lesson:Lesson; time:string }
@@ -24,7 +27,13 @@ function fit(day:Lesson[], slots:Entry[], busy:Lesson[], pinned?:Map<string,stri
   const occupied=new Uint8Array(1440)
   for (const b of busy) {
     const start=minute(b)-midnight
-    if (start<1440 && start+b.duration>0) occupied.fill(1,Math.max(0,start),Math.min(1440,start+b.duration))
+    // Converting to Cairo time is slow. Only the day before and this day can matter.
+    if (start>=1440 || start<=-1440) continue
+    const end=lessonEnd(b)
+    // When the clock changes, a class that runs past midnight ends at another wall time.
+    const after=Number.isFinite(end) ? clockAt(new Date(end)) : undefined
+    const stop=after ? Date.parse(after.date)/60000+minuteOfDay(after.time)-midnight : start+b.duration
+    if (start<1440 && stop>0) occupied.fill(1,Math.max(0,start),Math.min(1440,stop))
   }
   const free=new Uint16Array(1441)
   for (let i=1439;i>=0;i--) if (!occupied[i]) free[i]=free[i+1]+1
@@ -65,6 +74,15 @@ function fit(day:Lesson[], slots:Entry[], busy:Lesson[], pinned?:Map<string,stri
   return moves.reverse()
 }
 
+/** Group classes already held that the teacher still has to finish, for the other pupils.
+ * A teacher loses the whole class once one pupil leaves, so that comes first. A class
+ * the teacher has already lost cannot be finished by waiting. */
+export function strandedClasses(data:Academy,student:Student,now:number=Date.now()) {
+  const roster=new Set(data.students.filter(s=>s.teacherId===student.teacherId).map(s=>s.id))
+  return data.lessons.filter(l=>l.teacherId===student.teacherId && l.studentIds.length>1 && l.studentIds.includes(student.id) &&
+    heldLesson(l,now) && l.studentIds.every(id=>roster.has(id)) && (l.status==='scheduled' || l.studentIds.some(id=>id!==student.id &&
+      !data.evaluations.some(e=>e.lessonId===l.id && e.studentId===id && e.published))))
+}
 export function search(data:Academy,student:Student,effective:string,now:Date,plan?:Entry):Search {
   const fail=(issue:Reason):Search=>({choices:[],issue})
   if (!parseDate(effective) || (!plan && effective<=clockAt(now).date)) return fail('future')
@@ -89,14 +107,10 @@ export function search(data:Academy,student:Student,effective:string,now:Date,pl
   // Other scheduled transfers already claim their reviewed openings. They
   // are not lessons yet. At execution the earlier plan runs first and the
   // next one sees its actual lessons in the updated academy.
-  if (!plan) for (const row of data.entries) {
-    if (row.kind!=='studentTransfer' || row.fields.status!=='scheduled' || row.studentId===student.id ||
-      !row.staffId || !row.studentId) continue
-    for (const m of readMoves(row)) others.push({id:m.id,date:m.date,time:m.time,duration:m.duration,
-      status:'scheduled',teacherId:row.staffId,studentIds:[row.studentId],activity:'online',title:'',titleEn:''})
-  }
+  if (!plan) others.push(...claims(data,student.id))
   const slots=data.entries.filter(e=>e.kind==='slot' && !e.studentId && !e.recipientId &&
     e.fields.active==='1' && validSlot(e.fields))
+  const near=new Set([...days.keys()].flatMap(date=>[-1,0,1].map(n=>plusDays(date,n))))
   const choices:Choice[]=[]
   const pinned=plan ? new Map(readMoves(plan).map(m=>[m.id,m.time])) : undefined
   for (const person of data.people) {
@@ -104,7 +118,7 @@ export function search(data:Academy,student:Student,effective:string,now:Date,pl
     if (!person.active || person.role!=='teacher' || id===student.teacherId || (plan && plan.staffId!==id)) continue
     const published=slots.filter(e=>e.staffId===id)
     if (!published.length) continue
-    const busy=others.filter(l=>l.teacherId===id || l.studentIds.includes(student.id))
+    const busy=others.filter(l=>near.has(l.date) && (l.teacherId===id || l.studentIds.includes(student.id)))
     const moves:Move[]=[]
     for (const day of days.values()) {
       const found=fit(day,published,busy,pinned)
@@ -112,6 +126,9 @@ export function search(data:Academy,student:Student,effective:string,now:Date,pl
       moves.push(...found)
     }
     if (moves.length!==source.length) continue
+    // Compare real instants once more, including neighbouring days.
+    if (moves.some(({lesson,time})=>busy.some(b=>Math.abs(Date.parse(b.date)-Date.parse(lesson.date))<=86400000 &&
+      overlap({...lesson,time,teacherId:id},b)))) continue
     if (moves.some(({lesson,time})=>(cairoInstant(lesson.date,time)??0)<=now.getTime())) continue
     choices.push({id,moves,minutes:moves.reduce((n,m)=>n+Math.abs(minuteOfDay(m.time)-minuteOfDay(m.lesson.time)),0),
       shifted:moves.filter(m=>m.time!==m.lesson.time).length})
@@ -128,15 +145,4 @@ export function planFields(student:Student,effective:string,choice:Choice) {
     fields['lessons'+i/40]=JSON.stringify(choice.moves.slice(i,i+40).map(({lesson:l,time})=>
       [l.id,l.date,l.time,l.duration,l.activity,time]))
   return fields
-}
-
-export function readMoves(plan:Entry) {
-  const result:{id:string;date:string;from:string;duration:number;time:string}[]=[]
-  try {
-    for (let i=0;plan.fields['lessons'+i];i++) {
-      const rows=JSON.parse(plan.fields['lessons'+i])
-      for (const [id,date,from,duration,,time] of rows) result.push({id,date,from,duration,time})
-    }
-    return result
-  } catch { return [] }
 }
