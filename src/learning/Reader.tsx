@@ -217,7 +217,7 @@ export function Reader({
         + '  ·  ' + t('صفحة ', 'Page ') + n(ayah.page)}
     </Label>
   );
-  const savedBookmarks = <Action compact icon={Bookmark} label={t('علاماتي', 'Bookmarks') + ' · ' + n(marks)}
+  const savedBookmarks = <Action compact icon={Bookmark} label={t('علاماتي', 'Bookmarks') + (marks ? ' · ' + n(marks) : '')}
     onPress={() => { recital.stop(); onSaved(); }} tone="quiet" />;
   const studyTools = (
     <Row gap={5} style={{ alignItems: 'stretch' }}>
