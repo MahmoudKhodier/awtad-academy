@@ -55,6 +55,7 @@ function Reading({ p, item, date, primary, children }: {
       </Txt>
       {done && <Row gap={3}><CircleCheck size={17} color={c.success} />
         <Txt size={14} color={c.success}>{t('تم الإنجاز', 'Done')}</Txt></Row>}
+      {primary && !done && <Txt size={14} weight="bold" color={accents.plan.ink}>{t('ابدأ هنا', 'Start here')}</Txt>}
     </Row>
     <Row gap={8} style={stack && { flexDirection: 'column', alignItems: 'stretch' }}>
       <Stack gap={2} style={!stack && { flex: 1 }}>
@@ -66,7 +67,6 @@ function Reading({ p, item, date, primary, children }: {
     {failed && <NoticeBox tone="error" text={t('لم يتغيّر سجل الإنجاز. حاول مرة أخرى.', 'Progress was not updated. Try again.')} />}
     {!!item.note?.trim() && <Txt natural size={15}>{item.note}</Txt>}
     <Row wrap gap={6}>
-      {primary && <Txt size={14} weight="bold" color={accents.plan.ink}>{t('ابدأ هنا', 'Start here')}</Txt>}
       {listening && <Button compact testID={'listen-plan-' + item.id} accent="listen" variant={primary ? 'primary' : 'soft'} icon={Headphones} label={listen}
         style={width / Math.max(1,fontScale) < 375 ? { flexBasis: '100%' } : undefined}
         accessibilityLabel={listen + ' · ' + context} onPress={() => go('learning', { id: item.id, sub: 'listen' })} />}
