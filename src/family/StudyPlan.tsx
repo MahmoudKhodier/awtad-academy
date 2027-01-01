@@ -45,7 +45,9 @@ function Reading({ p, item, date, primary, children }: {
   // sits above its label, unless enlarged text needs the room.
   const line = primary && !stack
   const cell = line && width / Math.max(1, fontScale) < 480
-    ? { flexDirection: 'column', flexGrow: 1, gap: 2, paddingHorizontal: 4 } as const : undefined
+    ? { flexDirection: 'column', flexGrow: 1, gap: 2, paddingHorizontal: listening ? 3 : 4 } as const : undefined
+  // One-word labels keep their width. The longer ones can wrap between words.
+  const word = cell && { ...cell, flexShrink: 0 }
   const completion=<Button compact accent="plan" variant={done ? 'text' : 'outline'} icon={done ? Undo2 : Circle}
         label={toggle} onPress={change} disabled={p.busy}
         style={primary ? cell : !stack && { maxWidth: '46%', paddingHorizontal: 7 }}
@@ -74,11 +76,11 @@ function Reading({ p, item, date, primary, children }: {
     {!!item.note?.trim() && <Txt natural size={15}>{item.note}</Txt>}
     <Row wrap={!line} gap={6} style={cell && { alignItems: 'stretch' }}>
       {listening && <Button compact testID={'listen-plan-' + item.id} accent="listen" variant={primary ? 'primary' : 'soft'} icon={Headphones} label={listen}
-        style={cell ?? (!line && width / Math.max(1,fontScale) < 375 ? { flexBasis: '100%' } : undefined)}
+        style={word ?? (!line && width / Math.max(1,fontScale) < 375 ? { flexBasis: '100%' } : undefined)}
         accessibilityLabel={listen + ' · ' + context} onPress={() => go('learning', { id: item.id, sub: 'listen' })} />}
       <Button compact accent="quran" icon={BookOpen} label={read} variant={primary && !listening ? 'primary' : 'soft'} style={cell}
         accessibilityLabel={read + ' · ' + context} onPress={() => go('learning', { id: item.id })} />
-      <Button compact icon={Gamepad2} accent="games" label={play} variant="soft" style={cell}
+      <Button compact icon={Gamepad2} accent="games" label={play} variant="soft" style={word}
         accessibilityLabel={play + ' · ' + context} onPress={() => go('learning', { id: item.id, sub: 'games' })} />
       {primary && completion}
     </Row>
