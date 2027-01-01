@@ -1,6 +1,6 @@
 const { copyFile, mkdir } = require('node:fs/promises')
 const path = require('node:path')
-const { AndroidConfig, withAndroidManifest, withMainApplication } = require('expo/config-plugins')
+const { AndroidConfig, withAndroidManifest, withAndroidStyles, withMainApplication } = require('expo/config-plugins')
 
 // Awtad switches layout, text alignment and arrow direction inside the app.
 // Android's locale-based mirroring would invert them a second time on first
@@ -38,6 +38,27 @@ module.exports = function withExplicitDirection(config) {
       const removal = { $: { 'android:name': component, 'tools:node': 'remove' } }
       if (existing === -1) entries.push(removal)
       else entries[existing] = removal
+    }
+    return mod
+  })
+
+  // From Android 15, TextView wraps by the drawn bounds of the glyphs, but React
+  // Native still measures by their advance. The last word of a short Arabic label
+  // then moved to a hidden second line: "Sign out" lost a word. Measure both alike.
+  config = withAndroidStyles(config, (mod) => {
+    const resources = mod.modResults.resources
+    resources.$ = { ...resources.$, 'xmlns:tools': 'http://schemas.android.com/tools' }
+    const styles = (resources.style ??= [])
+    const theme = styles.find(style => style.$.name === 'AppTheme')
+    if (!theme) throw new Error('Review the Expo styles template before changing text measurement.')
+    const name = 'AwtadText'
+    if (!styles.some(style => style.$.name === name)) styles.push({
+      $: { name, parent: 'Widget.AppCompat.TextView' },
+      item: [{ $: { name: 'android:useBoundsForWidth', 'tools:targetApi': '35' }, _: 'false' }],
+    })
+    const items = (theme.item ??= [])
+    if (!items.some(item => item.$.name === 'android:textViewStyle')) {
+      items.push({ $: { name: 'android:textViewStyle' }, _: '@style/' + name })
     }
     return mod
   })
