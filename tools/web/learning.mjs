@@ -225,7 +225,7 @@ async function siblings({ main, dialog, button, click, inside, nav, field, see, 
   await expect(main).not.toContainText(activity)
   await nav('Quran')
   await see('Ad-Dhuhaa · Ayah 1')
-  await click('Bookmarks · 0')
+  await click('Bookmarks')
   await see('Bookmark an ayah in the reader to find it here.', dialog)
   await inside('Search')
   await field('Surah or ayah').fill('112:2')
