@@ -5,19 +5,25 @@ import {
   View, type StyleProp, type ViewStyle,
 } from 'react-native';
 import { AlertCircle, Check, X, type LucideIcon } from 'lucide-react-native';
-import { accents } from '../ui/palette';
+import { paired, themed, pick, accents } from '../ui/palette';
 import { useModalInsets } from '../ui/modalInsets';
 import type { DocumentStatus } from './useDocument';
 import { numberText } from './study';
 import type { Language } from './types';
 
-export const color = {
-  paper: '#FFFEF9', white: '#FFFFFF', bg: '#FCFAF5', forest: '#0A514F', nav: '#073C40',
+export const color = paired({
+  paper: '#FFFEF9', white: '#FFFFFF', onSolid: '#FFFFFF', bg: '#FCFAF5', forest: '#0A514F', nav: '#073C40',
   action: '#007669', mint: '#DDF6EE', ink: '#172846', muted: '#52637A', line: '#DDE4EA',
   gold: '#FFB72F', honey: '#855008', cream: '#FFF5D9', red: '#AF3239', rose: '#FFF0EF',
   faint: '#EFF8F6', focus: '#1D58BC',
   play: '#6935D1', playInk: '#482191', lilac: '#F1EBFF', playLine: '#DCD2F6',
-};
+}, {
+  paper: '#1A1F22', white: '#17222F', onSolid: '#0B1622', bg: '#0E1620', forest: '#BFE6DC', nav: '#BFEFE4',
+  action: '#5ED6BF', mint: '#133C36', ink: '#ECE9DF', muted: '#A5B4C6', line: '#2E3D4E',
+  gold: '#FFB72F', honey: '#F5C26B', cream: '#3A2E14', red: '#FF9C9F', rose: '#45232A',
+  faint: '#1C2B35', focus: '#8DB8FF',
+  play: '#C4A3FF', playInk: '#DFCEFF', lilac: '#332552', playLine: '#54437C',
+});
 
 export const LanguageContext = createContext<Language>('ar');
 export const explicitFlow: ViewStyle = Platform.OS === 'web'
@@ -88,23 +94,23 @@ export function Verse({ children, size = 25, center, ink = color.ink, style }: {
 }
 
 type Tone = 'primary' | 'plain' | 'soft' | 'quiet' | 'selected' | 'warn' | 'destructive' | 'play' | 'picked' | 'playSoft' | 'board' | 'boardSoft' | 'audio' | 'link' | 'listenOutline';
-const tones: Record<Tone, { bg: string; ink: string; border: string }> = {
-  link: { bg: accents.verses.solid, ink: color.white, border: accents.verses.solid },
+const tones = themed((): Record<Tone, { bg: string; ink: string; border: string }> => ({
+  link: { bg: accents.verses.solid, ink: color.onSolid, border: accents.verses.solid },
   listenOutline: { bg: color.white, ink: accents.listen.ink, border: accents.listen.solid },
-  audio: { bg: accents.listen.solid, ink: color.white, border: accents.listen.solid },
-  board: { bg: accents.board.solid, ink: color.white, border: accents.board.solid },
+  audio: { bg: accents.listen.solid, ink: color.onSolid, border: accents.listen.solid },
+  board: { bg: accents.board.solid, ink: color.onSolid, border: accents.board.solid },
   boardSoft: { bg: accents.board.soft, ink: accents.board.ink, border: accents.board.solid },
-  play: { bg: color.play, ink: color.white, border: color.play },
+  play: { bg: color.play, ink: color.onSolid, border: color.play },
   picked: { bg: color.lilac, ink: color.playInk, border: color.play },
   playSoft: { bg: color.white, ink: color.playInk, border: color.playLine },
-  primary: { bg: color.action, ink: color.white, border: color.action },
+  primary: { bg: color.action, ink: color.onSolid, border: color.action },
   plain: { bg: color.white, ink: color.forest, border: color.line },
   soft: { bg: color.faint, ink: color.forest, border: color.faint },
   quiet: { bg: 'transparent', ink: color.action, border: 'transparent' },
   selected: { bg: color.mint, ink: color.forest, border: color.action },
-  warn: { bg: color.cream, ink: color.honey, border: '#E8D3A8' },
-  destructive: { bg: color.rose, ink: color.red, border: '#E9C9C0' },
-};
+  warn: { bg: color.cream, ink: color.honey, border: pick('#E8D3A8','#6A5325') },
+  destructive: { bg: color.rose, ink: color.red, border: pick('#E9C9C0','#6B3B3F') },
+}));
 
 export interface ActionProps {
   label: string;
@@ -338,15 +344,15 @@ export function Choice({ title, subtitle, selected, onPress, icon: Icon, gameArt
         {subtitle && <Label ink={selected && link ? accents.verses.ink : color.muted} size={link ? 13 : 14} live={link && selected}>{subtitle}</Label>}
       </View>
       <View style={[styles.check, selected && { backgroundColor: color.action, borderColor: color.action },
-        link && { borderColor: selected ? accents.verses.solid : '#9A7473', backgroundColor: selected ? accents.verses.solid : color.white },
-        !!gameArt && { borderColor: selected ? color.play : '#9886C2', backgroundColor: selected ? color.play : color.white }]}>
-        {selected && <Check size={14} strokeWidth={3} color={color.white} />}
+        link && { borderColor: selected ? accents.verses.solid : pick('#9A7473','#B98F8C'), backgroundColor: selected ? accents.verses.solid : color.white },
+        !!gameArt && { borderColor: selected ? color.play : pick('#9886C2','#8A78B8'), backgroundColor: selected ? color.play : color.white }]}>
+        {selected && <Check size={14} strokeWidth={3} color={color.onSolid} />}
       </View>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   button: {
     paddingHorizontal: 15, paddingVertical: 9, minHeight: 46, borderRadius: 13, borderWidth: 1,
     justifyContent: 'center', alignItems: 'center', gap: 7, minWidth: 0, flexShrink: 1, maxWidth: '100%',
@@ -362,7 +368,7 @@ const styles = StyleSheet.create({
   },
   input: {
     paddingVertical: 8, paddingHorizontal: 12, minHeight: 46, borderRadius: 12, borderWidth: 1,
-    borderColor: '#B7CAC0', backgroundColor: color.white, fontFamily: 'Awtad',
+    borderColor: pick('#B7CAC0','#4A5F5A'), backgroundColor: color.white, fontFamily: 'Awtad',
     fontSize: 16, color: color.ink,
   },
   line: { height: 1, backgroundColor: color.line },
@@ -384,5 +390,5 @@ const styles = StyleSheet.create({
   linkChosen: { borderColor: accents.verses.solid, backgroundColor: accents.verses.soft },
   gameChoice: { borderColor: color.playLine, paddingHorizontal: 10, paddingVertical: 5, gap: 8 },
   gameChosen: { borderColor: color.play, backgroundColor: color.lilac },
-  check: { width: 21, height: 21, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: '#95ADA1' },
-});
+  check: { width: 21, height: 21, alignItems: 'center', justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: pick('#95ADA1','#6B857B') },
+}));

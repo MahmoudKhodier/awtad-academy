@@ -1,9 +1,8 @@
 import { getAyahByKey } from '../../packages/quran';
 import { ayahLayout, captionLayout } from './BoardText';
 import {
-  boardHeight, boardWidth, inks, markers, strokePath, strokeWidth, type Caption, type Paper, type Stroke,
+  boardHeight, boardWidth, inks, markers, sheet, strokePath, strokeWidth, type Caption, type Paper, type Stroke,
 } from './ink';
-import { color } from './ui';
 
 // The interactive SVG and exported image share the same geometry, layers and font metrics.
 export type Shape =
@@ -16,7 +15,7 @@ const grid = Array.from({ length: 19 }, (_, i) => 'M' + ((i + 1) * 50) + ' 10V61
   Array.from({ length: 13 }, (_, i) => 'M20 ' + (10 + i * 50) + 'H980').join('');
 
 export function background(paper: Paper, ayah?: string): Shape[] {
-  const shapes: Shape[] = [{ kind: 'rect', x: 0, y: 0, width: boardWidth, height: boardHeight, fill: color.paper }];
+  const shapes: Shape[] = [{ kind: 'rect', x: 0, y: 0, width: boardWidth, height: boardHeight, fill: sheet.paper }];
   if (paper === 'grid') {
     shapes.push({ kind: 'path', d: grid, stroke: '#D7E6E0', strokeWidth: 2, strokeOpacity: 1 });
   } else if (paper === 'lined') {
@@ -29,15 +28,15 @@ export function background(paper: Paper, ayah?: string): Shape[] {
   const verse = ayah && getAyahByKey(ayah);
   if (!verse) return shapes;
   const layout = ayahLayout(verse);
-  shapes.push({ kind: 'rect', x: 0, y: 0, width: boardWidth, height: layout.bottom, fill: color.paper });
+  shapes.push({ kind: 'rect', x: 0, y: 0, width: boardWidth, height: layout.bottom, fill: sheet.paper });
   if (verse.bismillah) shapes.push({ kind: 'text', x: 500, y: 62, size: 42, font: 'AwtadQuran',
-    fill: color.forest, text: verse.bismillah });
+    fill: sheet.forest, text: verse.bismillah });
   layout.lines.forEach((text, i) => shapes.push({
-    kind: 'text', x: 500, y: layout.first + i * layout.step, size: layout.size, font: 'AwtadQuran', fill: color.ink, text,
+    kind: 'text', x: 500, y: layout.first + i * layout.step, size: layout.size, font: 'AwtadQuran', fill: sheet.ink, text,
   }));
   shapes.push(
-    { kind: 'rect', x: 361, y: 570, width: 278, height: 48, fill: color.paper },
-    { kind: 'text', x: 500, y: 602, size: 24, font: 'AwtadMedium', fill: color.muted, text: verse.key + ' · Tanzil.net' },
+    { kind: 'rect', x: 361, y: 570, width: 278, height: 48, fill: sheet.paper },
+    { kind: 'text', x: 500, y: 602, size: 24, font: 'AwtadMedium', fill: sheet.muted, text: verse.key + ' · Tanzil.net' },
   );
   return shapes;
 }

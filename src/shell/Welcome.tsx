@@ -109,10 +109,10 @@ export function Login(p:Auth){
   </Card>}
   <Split at={770} ratio={demo?1.35:1}>
    <Card gap={demo?3:7} style={demo?{overflow:'hidden',padding:0,paddingBottom:5}:undefined}>
-    {demo?<Stack gap={4} style={{backgroundColor:c.forest,paddingHorizontal:wide?22:16,paddingVertical:13}}>
+    {demo?<Stack gap={4} style={{backgroundColor:c.deep,paddingHorizontal:wide?22:16,paddingVertical:13}}>
      <Row gap={9}>
       <ShieldCheck size={22} color="#FFDA93"/>
-      <Txt heading size={20} weight="bold" color={c.white}>{t('جرّب أوتاد بدون كلمة مرور','Try Awtad without a password')}</Txt>
+      <Txt heading size={20} weight="bold" color={c.onNav}>{t('جرّب أوتاد بدون كلمة مرور','Try Awtad without a password')}</Txt>
      </Row>
      <Txt color="#D7ECE4" size={14}>{t('بيانات تجريبية. تغييراتك على جهازك فقط.','Fictional data. Changes stay on this device.')}</Txt>
     </Stack>:<Section title={t('نوع الحساب','Account type')}/>}
@@ -189,10 +189,10 @@ export function Welcome(p:Auth){
    <Stack gap={wide?14:8} style={{paddingVertical:wide?32:17,[ar?'paddingRight':'paddingLeft']:wide?40:narrow?13:18,
      width:wide?'51%':fontScale>1.12?'61%':ar?'53%':'58%',alignSelf:ar?'flex-end':'flex-start'}}>
     <Txt color="#F7D089" size={wide?17:15} weight="medium">{t('أكاديمية أوتاد','Awtad Academy')}</Txt>
-    <Txt heading color={c.white} weight="bold" size={headingSize} style={{lineHeight:Math.ceil(headingSize*1.46)}}>{t('نحفظ القرآن،\nونعيش معانيه.','Learn the Quran.\nLive its lessons.')}</Txt>
+    <Txt heading color={c.onNav} weight="bold" size={headingSize} style={{lineHeight:Math.ceil(headingSize*1.46)}}>{t('نحفظ القرآن،\nونعيش معانيه.','Learn the Quran.\nLive its lessons.')}</Txt>
     <Row><Touch onPress={start} accessibilityLabel={guest&&demo?t('مقارنة الأنشطة','Compare programs'):undefined} style={{flexDirection:dir,alignItems:'center',gap:narrow?5:9,paddingHorizontal:narrow?10:16,paddingVertical:11,backgroundColor:'#FFE2A6',borderRadius:14,minHeight:49,flexShrink:1}} hoverStyle={{backgroundColor:'#FFD18A'}}>
-     <Txt color={c.forest} weight="bold" size={narrow?15:!ar&&!wide?14:16}>{guest?demo?t('مقارنة الأنشطة',narrow?'Compare':'Compare programs'):t('دخول الطالب','Student sign-in'):t('العودة لحسابي','My account')}</Txt>
-     <Arrow size={narrow?17:20} color={c.forest}/></Touch></Row>
+     <Txt color={c.deep} weight="bold" size={narrow?15:!ar&&!wide?14:16}>{guest?demo?t('مقارنة الأنشطة',narrow?'Compare':'Compare programs'):t('دخول الطالب','Student sign-in'):t('العودة لحسابي','My account')}</Txt>
+     <Arrow size={narrow?17:20} color={c.deep}/></Touch></Row>
    </Stack>
   </View>}
   {open.length>0&&<Card gap={10}>
@@ -217,7 +217,7 @@ export function Welcome(p:Auth){
     style={{flexDirection:dir,alignItems:'center',minHeight:wide?110:narrow?82:90,flexBasis:width>=1250?'31%':wide?'46%':'100%',flexGrow:1,padding:narrow?10:12,gap:narrow?8:12,borderWidth:1,borderColor:c.line,borderRadius:20,backgroundColor:c.white}} hoverStyle={{backgroundColor:activityColors[activity].tint,borderColor:activityColors[activity].hero}}>
     <View style={{backgroundColor:activityColors[activity].hero,borderRadius:15,overflow:'hidden',paddingVertical:4}}><Illustration activity={activity} small width={narrow?58:wide?82:compare?62:71}/></View>
     <Stack gap={4} style={{flex:1}}>
-     <Txt weight="bold" color={activityColors[activity].hero} size={narrow&&!compare?16:17}>{programName(t,activity)}</Txt>
+     <Txt weight="bold" color={activityColors[activity].ink} size={narrow&&!compare?16:17}>{programName(t,activity)}</Txt>
      {compare?<>
        {comparison(t,activity).map((line,i)=><Txt key={i} size={i?15:14} weight={i?'medium':'regular'} color={i?c.forest:c.muted}>{line}</Txt>)}
        {(activity==='online'||activity==='football')&&<Txt size={14} color={c.muted}>{t('اسأل الإدارة عن السن والوقت','Ask the office about ages and times')}</Txt>}
@@ -226,7 +226,7 @@ export function Welcome(p:Auth){
        <Txt size={14} color={c.muted}>{t(...introductions[activity])}</Txt>}
     </Stack>
     <View style={{borderRadius:12,width:24,height:24,alignItems:'center',justifyContent:'center',backgroundColor:activityColors[activity].tint}}>
-      <Arrow size={17} color={activityColors[activity].hero}/>
+      <Arrow size={17} color={activityColors[activity].ink}/>
     </View>
    </Touch>)}
   </Row>

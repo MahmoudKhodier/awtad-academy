@@ -2,11 +2,9 @@ import React, { useLayoutEffect, useRef, useState } from 'react'
 import { Copy } from 'lucide-react-native'
 import { monthName, shiftMonth, today } from '../core/time'
 import { flex, join, type P } from '../office/common'
-import { Button, Card, Choice, NoticeBox, Row, Stack, Txt, useLayout } from '../ui'
+import { c, Button, Card, Choice, NoticeBox, Row, Stack, Txt, useLayout } from '../ui'
 import { tableText } from './model'
 
-export const indigo = '#46459C'
-export const tint = '#F0EFFF'
 export type RowData = (string|number)[]
 
 export function reportCurrent(p:P) {
@@ -37,7 +35,7 @@ export function Period({p,month,setMonth,annual=false}:{
   const latest = annual ? current.slice(0,4) === month.slice(0,4) : current === month
   const next = shiftMonth(month,annual ? 12 : 1)
   return <Row wrap gap={8}>
-    <Txt accessibilityLiveRegion="polite" weight="bold" size={19} color={indigo} style={narrow ? {...flex,flexBasis:'100%'} : flex}>{label}</Txt>
+    <Txt accessibilityLiveRegion="polite" weight="bold" size={19} color={c.indigo} style={narrow ? {...flex,flexBasis:'100%'} : flex}>{label}</Txt>
     <Button compact style={button} variant="outline" onPress={() => setMonth(shiftMonth(month,annual ? -12 : -1))}
       disabled={month.slice(0,4) === '0001'} accessibilityLabel={annual ? t('السنة السابقة','Previous year') : t('الشهر السابق','Previous month')}
       label={narrow ? t(annual ? 'السابقة' : 'السابق','Previous') : annual ? t('السنة السابقة','Previous year') : t('الشهر السابق','Previous month')}/>
@@ -54,9 +52,9 @@ export function Summary({items}:{items:[string,string|number][]}) {
   const {width,fontScale} = useLayout()
   const narrow = width/Math.max(fontScale,1) < 640
   const basis = narrow ? items.length === 3 && fontScale <= 1 ? '30%' : '45%' : 120
-  return <Row wrap gap={narrow ? 8 : 12} style={{backgroundColor:tint,borderRadius:14,padding:narrow ? 12 : 16,alignItems:'flex-start'}}>
+  return <Row wrap gap={narrow ? 8 : 12} style={{backgroundColor:c.indigoSoft,borderRadius:14,padding:narrow ? 12 : 16,alignItems:'flex-start'}}>
     {items.map(([label,value]) => <Stack key={label} style={{...flex,flexBasis:basis}} gap={1}>
-      <Txt weight="bold" color={indigo} size={23}>{value}</Txt><Txt size={14}>{label}</Txt>
+      <Txt weight="bold" color={c.indigo} size={23}>{value}</Txt><Txt size={14}>{label}</Txt>
     </Stack>)}
   </Row>
 }

@@ -69,7 +69,7 @@ function SharePhoto({ p, report, name }: { p:ScreenProps; report:Evaluation; nam
         disabled={busy} onPress={()=>confirm(!confirmed)} style={{minHeight:48,justifyContent:'center'}}>
         <Row>
           <View style={{width:24,height:24,borderRadius:6,borderWidth:1,borderColor:c.primary,backgroundColor:confirmed?c.primary:c.white,alignItems:'center',justifyContent:'center'}}>
-            {confirmed && <Check size={18} color={c.white} />}
+            {confirmed && <Check size={18} color={c.onSolid} />}
           </View>
           <Txt size={15} weight="medium">{consent}</Txt>
         </Row>
@@ -168,8 +168,8 @@ export function TrainingAlbum(p:ScreenProps) {
       <Row>
         <View style={{backgroundColor:c.mint,borderRadius:15,padding:12}}><Camera size={26} color={c.forest} /></View>
         <Stack style={{flex:1}} gap={2}>
-          <Txt color={c.white} size={22} weight="bold" heading>{name}</Txt>
-          {lesson && <Txt color={c.white} size={15} weight="medium">{lessonName(lesson,lang)}</Txt>}
+          <Txt color={c.onNav} size={22} weight="bold" heading>{name}</Txt>
+          {lesson && <Txt color={c.onNav} size={15} weight="medium">{lessonName(lesson,lang)}</Txt>}
           <Txt color={c.mint} size={15}>{lesson ? fullDate(lesson.date,lang)+' · '+timeLabel(lesson.time,lang).replace(' ','\u00a0') :
             t('ألبوم التمارين الخاص باللاعب','Private training album')}</Txt>
         </Stack>

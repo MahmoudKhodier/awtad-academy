@@ -8,6 +8,7 @@ import {
   clockText, freshTimer, pauseTimer, remainingTime, startTimer, timerDurations, timerPhase, validDuration,
 } from './timer';
 import type { Countdown } from './types';
+import { themed, pick } from '../ui/palette';
 
 export function ReaderTool({ icon: Icon, label, accessibilityLabel, onPress, tone = 'plain' }: {
   icon: LucideIcon; label: string; accessibilityLabel?: string;
@@ -159,7 +160,7 @@ function TimerSheet({ timer, update, now, title, onClose }: TimerProps & {
       <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 3 }}>
         <Svg width={140} height={140} viewBox="0 0 140 140">
           <Circle cx={70} cy={70} r={62} stroke={color.faint} strokeWidth={9} fill="none" />
-          {fraction > 0 && <Circle cx={70} cy={70} r={62} stroke={paused ? '#B27D2B' : color.action}
+          {fraction > 0 && <Circle cx={70} cy={70} r={62} stroke={paused ? pick('#B27D2B','#E0AC5A') : color.action}
             strokeWidth={8} strokeLinecap="round" fill="none" transform="rotate(-90 70 70)"
             strokeDasharray={[ring * fraction, ring]} />}
         </Svg>
@@ -199,9 +200,9 @@ function TimerSheet({ timer, update, now, title, onClose }: TimerProps & {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   tool: {
     minWidth: 0, minHeight: 48, flex: 1, gap: 1, borderRadius: 12, paddingVertical: 3, paddingHorizontal: 2,
     backgroundColor: color.faint, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center',
   },
-});
+}));

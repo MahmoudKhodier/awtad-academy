@@ -14,6 +14,7 @@ import { type Artwork, type Board, hasContent, hasDrawing, restoreBoard, toggleB
 import { BoardCanvas, type PaperView } from './BoardCanvas';
 import { BoardButton, initialBrushes, type Brushes } from './BoardTools';
 import type { Notebook, Passage, ReadingPosition } from './types';
+import { themed, pick } from '../ui/palette';
 
 type Props = {
   book: Notebook;
@@ -244,7 +245,7 @@ function Page({ storageKey, verse, wide, onRegister, playback, passage, onShareD
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   navigation: { minHeight: 44, justifyContent: 'space-between' },
   stack: { flexDirection: 'column', alignItems: 'stretch' },
   shortNav: { paddingHorizontal: 3, gap: 3, minWidth: 44 },
@@ -254,6 +255,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9, minWidth: 46, minHeight: 55, justifyContent: 'center', alignItems: 'center',
     borderRadius: 10, borderWidth: 1, borderColor: color.line, backgroundColor: color.paper,
   },
-  highlight: { backgroundColor: '#FFECB6', borderColor: '#D9B667' },
-  cover: { backgroundColor: '#EDF3EF', borderColor: '#9CB6A8', borderStyle: 'dashed' },
-});
+  highlight: { backgroundColor: pick('#FFECB6','#4A3B16'), borderColor: pick('#D9B667','#A88B45') },
+  cover: { backgroundColor: pick('#EDF3EF','#1D302B'), borderColor: pick('#9CB6A8','#55756A'), borderStyle: 'dashed' },
+}));

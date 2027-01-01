@@ -6,7 +6,7 @@ import {
   BookMarked, BookOpen, ChevronDown, ClipboardList, Gamepad2, Link2, Presentation,
   type LucideIcon,
 } from 'lucide-react-native';
-import { accents, toneFor } from '../ui/palette';
+import { themed, accents, toneFor } from '../ui/palette';
 import { getAyahByKey, quranSource } from '../../packages/quran';
 import { Reader } from './Reader';
 import { Games, PracticeDetails } from './Games';
@@ -216,7 +216,7 @@ function Mode({ active, onPress, icon: Icon, label, full, stacked, id }: {
 }) {
   const { row } = useUI();
   const accent = accents[toneFor('learning', id)];
-  const ink = active ? color.white : accent.ink;
+  const ink = active ? color.onSolid : accent.ink;
   const [focus, setFocus] = useState(false);
   const [hover, setHover] = useState(false);
   return (
@@ -257,7 +257,7 @@ function SourceLink() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   container: { ...explicitFlow, gap: 14, minWidth: 0, width: '100%' },
   tabs: { gap: 3, backgroundColor: color.white, borderWidth: 1, borderColor: color.line,
     borderRadius: 17, padding: 5, alignItems: 'stretch' },
@@ -267,4 +267,4 @@ const styles = StyleSheet.create({
   source: { color: color.muted, fontSize: 13, fontFamily: 'AwtadMedium', lineHeight: 22,
     textDecorationLine: 'underline', paddingVertical: 10, textAlign: 'center' },
   resume: { padding: 9, justifyContent: 'space-between', borderRadius: 15, backgroundColor: color.mint },
-});
+}));

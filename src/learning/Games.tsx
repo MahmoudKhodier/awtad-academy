@@ -12,6 +12,7 @@ import { gameNames } from './gameNames';
 import type { Game, Language, LearningMark, Notebook, Practice } from './types';
 import { collectMarks } from './marks';
 import { beginMatch } from './matching';
+import { themed, pick } from '../ui/palette';
 
 const games: Record<Game, { ar: string; en: string; arHint: string; enHint: string }> = {
   match: {
@@ -229,11 +230,11 @@ export function Games({ book, wide, onActivity, teacher, onStart, onResume, onCh
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   count: { minWidth: 46, paddingHorizontal: 2, gap: 3 },
   locked: {
     flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#F1F4F7', borderRadius: 13, borderWidth: 1, borderColor: color.line,
+    backgroundColor: pick('#F1F4F7','#1F2C3A'), borderRadius: 13, borderWidth: 1, borderColor: color.line,
   },
   medal: { backgroundColor: color.cream, borderRadius: 20, width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-});
+}));

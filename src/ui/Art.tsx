@@ -8,7 +8,7 @@ export function Brand({dark=false,small=false,symbol=false}:{dark?:boolean;small
  return <Row gap={small?7:11}>
   <Image accessibilityLabel={symbol?t('أوتاد','Awtad'):undefined} accessible={symbol} source={require('../../assets/icon.png')} resizeMode="contain" style={{width:small?38:48,height:small?38:48,borderRadius:small?12:15}}/>
   {!symbol&&<Stack gap={0}>
-    <Txt color={dark?c.white:c.nav} size={small?20:23} weight="bold" style={{lineHeight:small?31:34}}>{t('أوتاد','Awtad')}</Txt>
+    <Txt color={dark?c.onNav:c.brand} size={small?20:23} weight="bold" style={{lineHeight:small?31:34}}>{t('أوتاد','Awtad')}</Txt>
     {!small&&<Txt color={dark?'#BDD2F3':c.muted} size={12} weight="medium" style={{lineHeight:19}}>{t('أكاديمية أوتاد','Academy')}</Txt>}
   </Stack>}
  </Row>

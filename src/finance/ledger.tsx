@@ -166,8 +166,8 @@ function Summary({totals,month}: {totals:Totals;month:string}) {
         const [label,amount] = lines[index]
         return <Stack key={label} gap={2} style={{flexGrow:1,flexBasis:126,minWidth:0,padding:11,borderRadius:12,
           backgroundColor:index===8?tone.ink:tone.soft,justifyContent:'space-between'}}>
-          <Txt weight="medium" size={14} color={index===8?c.white:tone.ink}>{label}</Txt>
-          <Txt selectable weight="bold" size={18} color={index===8?c.white:tone.ink}>{amount}</Txt>
+          <Txt weight="medium" size={14} color={index===8?c.onSolid:tone.ink}>{label}</Txt>
+          <Txt selectable weight="bold" size={18} color={index===8?c.onSolid:tone.ink}>{amount}</Txt>
         </Stack>
       })}
     </Row>

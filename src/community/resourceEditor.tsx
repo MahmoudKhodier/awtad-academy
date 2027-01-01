@@ -197,7 +197,7 @@ export function Assignment({ studentId }: { studentId?: string }) {
             success={demo ? t('حُفظت المواد في التجربة', 'Assignment saved in demo') : t('تم إرسال المواد للطالب', 'Materials assigned')}>
             <Txt weight="bold">{t('الطالب', 'Student') + ' · ' + studentName(student)}</Txt>
             {!!note.trim() && <Txt>{note.trim()}</Txt>}
-            {selected.map(item => <Stack style={divider} key={item.id}><Preview fields={item.fields} review /></Stack>)}
+            {selected.map(item => <Stack style={divider()} key={item.id}><Preview fields={item.fields} review /></Stack>)}
           </Review>
         </Card>
       </Stack>

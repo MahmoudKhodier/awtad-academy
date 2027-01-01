@@ -3,7 +3,7 @@ import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'rea
 import type Svg from 'react-native-svg';
 import { BookOpen, ChevronDown, ChevronUp, Download, MailPlus, Maximize2, Redo2, Trash2, Undo2 } from 'lucide-react-native';
 import type { Ayah } from '../../packages/quran';
-import { accents } from '../ui/palette';
+import { themed, pick, accents } from '../ui/palette';
 import type { Passage } from './types';
 import { Action, AlertNote, color, Label, Row, useUI, Verse } from './ui';
 import {
@@ -263,13 +263,13 @@ function SourceAyah({ verse, expanded, onChange, landscape }: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   action: { flexGrow: 1, paddingHorizontal: 3, gap: 3, minWidth: 44 },
   views: { flexDirection: 'row', gap: 3 },
   viewport: { width: '100%', alignSelf: 'center', overflow: 'hidden', borderRadius: 14 },
   stackedAction: { flexDirection: 'column', paddingHorizontal: 2, paddingVertical: 1, gap: 0 },
   // Keep the Arabic source at the right edge even inside the English interface.
   source: { flexDirection: 'row', alignItems: 'center', borderRadius: 12,
-    backgroundColor: '#EFF5FA', borderRightColor: accents.board.solid, borderRightWidth: 3 },
+    backgroundColor: pick('#EFF5FA','#1C2B3A'), borderRightColor: accents.board.solid, borderRightWidth: 3 },
   hide: { paddingHorizontal: 5, maxWidth: 100 },
-});
+}));

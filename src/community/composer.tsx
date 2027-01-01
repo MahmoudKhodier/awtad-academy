@@ -79,7 +79,7 @@ function QuickReplies({ add }: { add: (body: string) => void }) {
       onPress={() => setShow(!show)} />
     {show && <>
       {(scope.templates.length > 4 || !!query) && <Field label={t('بحث في الردود', 'Find a reply')} value={query} onChangeText={search} />}
-      <List items={list} step={4} render={e => <Stack key={e.id} gap={6} style={divider}>
+      <List items={list} step={4} render={e => <Stack key={e.id} gap={6} style={divider()}>
         <Txt weight="bold">{e.fields.title}</Txt><Txt>{e.fields.body}</Txt>
         <Button compact variant="soft" label={t('إضافة للنص', 'Append to message')}
           onPress={() => { add(e.fields.body); setShow(false) }} />
@@ -187,7 +187,7 @@ export function Compose({ entry, board }: { entry?: Entry; board?: ReturnType<ty
           {((reply || assignment || board) && initial) || (scope.parent && scope.contacts.length === 1 && initial && selected[0]?.key === initial.key)
             ? <><Section title={t('١. المستلم', '1. Recipient')} /><Txt weight="bold">{initial && label(initial)}</Txt></>
             : <Contacts keys={keys} select={select} disabled={!scope.office && mediaBusy} />}
-          {reply && entry && <Stack style={divider} gap={6}>
+          {reply && entry && <Stack style={divider()} gap={6}>
             <Meta>{t('الرسالة الأصلية', 'Original message') + (entry.authorId === actor.id ? ' · ' + t('منك', 'From you') : '')}</Meta>
             {!!entry.fields.title && <Txt natural weight="medium">{entry.fields.title}</Txt>}
             {!!(entry.fields.body || entry.fields.message || entry.fields.text) &&
@@ -229,7 +229,7 @@ export function Compose({ entry, board }: { entry?: Entry; board?: ReturnType<ty
           {scope.office && <Pick title={t('رسالة إلزامية', 'Require acknowledgement')} chosen={required}
             detail={t('على المستلم تأكيد القراءة قبل متابعة استخدام التطبيق.', 'Recipients must confirm they have read this before continuing.')}
             onPress={() => requireRead(!required)} />}
-          {scope.parent && <Stack gap={8} style={divider}>
+          {scope.parent && <Stack gap={8} style={divider()}>
             <Txt color={scheduling ? c.amber : c.muted}>{t('تغيير موعد الحلقة له طلب مستقل. الرسائل لا تغيّر الجدول.', 'To move a class, use a rescheduling request. Messages leave the schedule unchanged.')}</Txt>
             <Button icon={CalendarClock} variant={scheduling && !notSchedule ? 'primary' : 'outline'}
               label={t('طلب تغيير الموعد', 'Request a new time')} disabled={!selected.length || mediaBusy} onPress={changeClass} />
@@ -254,7 +254,7 @@ export function Compose({ entry, board }: { entry?: Entry; board?: ReturnType<ty
               <Meta>{t('من', 'From') + ' · ' + actor.name + ' · ' + categoryLabels(t)[category]}</Meta>}
             <Txt weight="bold">{t('المستلمون', 'Recipients') + ' · ' + selected.length}</Txt>
             {selected.map(c => <Txt key={c.key}>{label(c)}</Txt>)}
-            <Stack gap={8} style={divider}>
+            <Stack gap={8} style={divider()}>
               {sharedFamily && <Meta>{categoryLabels(t)[category]}</Meta>}
               {required && <Txt color={c.amber}>{t('يتطلب تأكيد القراءة', 'Acknowledgement required')}</Txt>}
               {assignment && <Meta>{t('إجابة على التكليف', 'Answer assignment') + ' · ' + assignment.fields.title}</Meta>}
@@ -278,7 +278,7 @@ export function Templates() {
     <Row wrap><Button icon={Plus} label={t('إضافة رد', 'Add a reply')} onPress={() => go('messages', { sub: 'template' })} /></Row>
     {!!scope.templates.length && <Field label={t('بحث في الردود', 'Search replies')} value={query} onChangeText={search} />}
     <List items={list} empty={query ? undefined : t('أضف ردًا لاستخدامه عند كتابة الرسائل.', 'Add a reply to use it while composing messages.')}
-      render={entry => <Stack key={entry.id} style={divider} gap={6}>
+      render={entry => <Stack key={entry.id} style={divider()} gap={6}>
         <Txt weight="bold">{entry.fields.title}</Txt>
         <Meta>{entry.staffId ? name(person(entry.staffId)) : t('رد مشترك للأكاديمية', 'Academy reply')}</Meta>
         <Txt>{entry.fields.body}</Txt>

@@ -12,7 +12,6 @@ const title = (t: T, topic: string) => topic === 'birthDate'
   ? t('تاريخ الميلاد', 'Date of birth') : t('المواعيد المتاحة', 'Weekly availability')
 const personName = (lang: Lang, p: Person) => lang === 'en' && p.nameEn ? p.nameEn : p.name
 const flexible = { flexGrow: 1, flexShrink: 1, flexBasis: 170 }
-const accent = '#822451'
 const weekday = (t: T, day: string) => [
   t('الأحد', 'Sunday'), t('الإثنين', 'Monday'), t('الثلاثاء', 'Tuesday'), t('الأربعاء', 'Wednesday'),
   t('الخميس', 'Thursday'), t('الجمعة', 'Friday'), t('السبت', 'Saturday'),
@@ -86,7 +85,7 @@ function TeacherReview({ p, request, count, refresh }: Omit<GateProps, 'children
   }
   return <Card testID="teacher-review">
     <Stack gap={4}>
-      <Txt color={accent} weight="bold">{t('مطلوب قبل متابعة العمل', 'Required before continuing') +
+      <Txt color={c.rose} weight="bold">{t('مطلوب قبل متابعة العمل', 'Required before continuing') +
         (count > 1 ? t(' · متبقي ', ' · Remaining ') + count : '')}</Txt>
       <Txt heading weight="bold" size={24}>{title(t, request.fields.topic)}</Txt>
       <Txt natural>{request.fields.message}</Txt>
@@ -156,7 +155,7 @@ function Compose({ p, topic, message, change }: { p: ScreenProps; topic: Topic; 
   }
   return <Card>
     <Section title={preview ? t('مراجعة الطلب', 'Review request') : t('طلب مراجعة', 'Request a review')} />
-    <Txt weight="bold" color={accent}>{title(t, topic) + ' · ' + t('كل المعلمين النشطين', 'All active teachers') + ' (' + teachers.length + ')'}</Txt>
+    <Txt weight="bold" color={c.rose}>{title(t, topic) + ' · ' + t('كل المعلمين النشطين', 'All active teachers') + ' (' + teachers.length + ')'}</Txt>
     <Txt>{t('يتوقف العمل حتى يؤكد كل معلم بياناته. يشمل الطلب المعلمين الجدد حتى تلغيه.',
       'Each teacher must confirm before working. New teachers are included until you cancel.')}</Txt>
     {!teachers.length && <NoticeBox text={t('أضف معلمًا نشطًا أولًا.', 'Add an active teacher first.')} />}

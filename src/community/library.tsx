@@ -101,7 +101,7 @@ function ResourceRow({ item, topAction }: { item: Entry; topAction?: boolean }) 
   const format = libraryFormat(item.fields.fileMime)
   const Icon = format?.kind === 'audio' ? Headphones : format?.ext === 'docx' ? FileText :
     format?.ext === 'pptx' ? Presentation : icons[type]
-  return <Stack gap={6} style={divider}>
+  return <Stack gap={6} style={divider()}>
     <Row gap={8}>
       <Icon color={c.blue} size={22} />
       <Stack style={fill} gap={3}>
@@ -269,7 +269,7 @@ function ResourceDetail({ item }: { item: Entry }) {
   return <Card>
     <Meta>{byline(item)}</Meta>
     <Preview fields={fields} entryId={item.id} />
-    {item.kind === 'resource' && <Stack gap={10} style={divider}>
+    {item.kind === 'resource' && <Stack gap={10} style={divider()}>
       <Row wrap>
         {assignable(item) && <Button icon={Send} variant="soft" label={t('إرسال لطالب', 'Assign to a student')}
           onPress={() => go('library', { sub: 'assign', id: item.id })} />}
@@ -288,7 +288,7 @@ function ResourceDetail({ item }: { item: Entry }) {
         : t('هذه المادة غير معتمدة للإرسال للطلاب.', 'This item has not been approved for students.')}</Meta>}
     </Stack>}
     {!!error && <NoticeBox text={error} tone="error" />}
-    {progress && <Stack gap={10} style={divider}>
+    {progress && <Stack gap={10} style={divider()}>
       <Row wrap style={{ justifyContent: 'space-between' }}>
         <Tag tone={progress.done ? 'green' : 'gray'} label={progress.done ? t('مكتمل', 'Completed') : t('قيد العمل', 'To do')} />
         {progress.editable && <Button icon={progress.done ? Undo2 : CheckCheck} variant={progress.done ? 'outline' : 'primary'}
@@ -306,7 +306,7 @@ function ResourceDetail({ item }: { item: Entry }) {
         label={t('عرض الإجابة', 'View answer') + ' · ' + date(answer.createdAt)}
         onPress={() => go('messages', { sub: 'item', id: answer.id })} />)}
     </Stack>}
-    {contact && <Row wrap style={divider}>
+    {contact && <Row wrap style={divider()}>
       {currentTeacher &&
         <Button variant="soft" label={t('إجابة على التكليف', 'Answer assignment')}
           onPress={() => go('messages', { sub: 'answer', id: item.id })} />}

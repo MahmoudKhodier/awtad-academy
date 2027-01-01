@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react'
 import { today } from '../core/time'
 import { Hint, type P } from '../office/common'
-import { Card, Stack, Txt } from '../ui'
+import { c, Card, Stack, Txt } from '../ui'
 import { Minutes, MinutesEditor, type Editing } from './WorkLog'
 import { Closing, Movements, Recognition, Stops } from './Reports'
 import { Usage } from './Usage'
 import { reportData } from './model'
-import { indigo, Period, ReportChoices, Restricted } from './shared'
+import { Period, ReportChoices, Restricted } from './shared'
 
 type Page = 'closing'|'minutes'|'movements'|'stops'|'usage'|'recognition'
 
@@ -42,7 +42,7 @@ function Reports(p:P) {
   }}/>
   return <Stack>
     <Card gap={12}>
-      <Txt size={21} weight="bold" color={indigo} heading>{title}</Txt>
+      <Txt size={21} weight="bold" color={c.indigo} heading>{title}</Txt>
       {!!actor.branchScope && <Hint>{t('بيانات الفرع فقط','Branch records only')} · {actor.branchScope}</Hint>}
       <ReportChoices options={options} value={page} onChange={setPage}/>
       {page === 'stops' ? <Period p={p} month={annual} setMonth={setAnnual} annual/> :

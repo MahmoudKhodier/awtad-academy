@@ -165,7 +165,7 @@ export function Confirmation({label, checked, onChange, error, disabled, testID}
         borderColor:error ? c.danger : checked ? tone.solid : c.line, borderRadius:14, backgroundColor: checked ? tone.soft : c.white}}>
       <View style={{height:22,width:22,borderRadius:6,alignItems:'center',justifyContent:'center',borderWidth:1.5,
         backgroundColor:checked ? tone.solid : c.white, borderColor: checked ? tone.solid : c.muted}}>
-        {checked && <Check size={17} color={c.white} strokeWidth={3}/>}
+        {checked && <Check size={17} color={c.onSolid} strokeWidth={3}/>}
       </View>
       <Txt weight="medium" size={15} style={{flex:1}}>{label}</Txt>
     </Touch>

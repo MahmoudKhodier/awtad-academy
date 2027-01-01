@@ -4,9 +4,9 @@ import {digits, fullDate, today, uid} from '../core/time'
 import {minorUnits, money, type Currency} from '../finance/money'
 import {Columns, Filters, Hint, stale, Title, useSave} from '../office/common'
 import {saveSubscription} from '../office/rules'
-import {Button, Field, Row, Stack, Txt} from '../ui'
+import {c, Button, Field, Row, Stack, Txt} from '../ui'
 import {canReadTuition, nextStart, nextTerm, readPlan, successor, termEnd, termStart, tuitionEntry, type Cadence} from './model'
-import {cadenceName, feeInk, NextPrice} from './Summary'
+import {cadenceName, NextPrice} from './Summary'
 
 type Props={p:ScreenProps; student:Student; anchor?:Subscription; close:()=>void}
 
@@ -83,8 +83,8 @@ export function Setup({p,student,anchor,close}:Props) {
           onChange={v=>{if(v!==currency){setCurrency(v);setFee('');clear()}}}/>
       </Columns>
     </>}
-    <Stack gap={5} style={{backgroundColor:'#FFF3E6',padding:13,borderRadius:14}}>
-      <Txt color={feeInk} weight="bold">{cadenceName(cadence,t)} · {t('تجديد تلقائي حتى توقفه الأسرة','Renews until the family stops it')}</Txt>
+    <Stack gap={5} style={{backgroundColor:pick('#FFF3E6','#3A2A17'),padding:13,borderRadius:14}}>
+      <Txt color={c.fee} weight="bold">{cadenceName(cadence,t)} · {t('تجديد تلقائي حتى توقفه الأسرة','Renews until the family stops it')}</Txt>
       {!anchor && <Txt>{range(term.start,term.end)}{amount?' · '+money(amount,currency):''}</Txt>}
       {!anchor && term.start<day && <Hint>{t('تبدأ المحاسبة من أول هذه المدة، وتشمل الحلقات السابقة فيها.',
         'Billing starts on the date shown. Earlier lessons within this term count.')}</Hint>}
@@ -101,3 +101,4 @@ export function Setup({p,student,anchor,close}:Props) {
     </Row>
   </Stack>
 }
+import {pick} from '../ui/palette'

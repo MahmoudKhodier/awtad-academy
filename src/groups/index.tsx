@@ -10,7 +10,7 @@ import { availableStudents, branches, findApplicants, isOffice, maskedPhone, vis
 import { ApplicantEditor } from './ApplicantEditor'
 
 type Tab = Status | 'circles'
-const rule = {borderTopWidth:1,borderTopColor:c.line,paddingVertical:12}
+const rule = () => ({borderTopWidth:1,borderTopColor:c.line,paddingVertical:12})
 const reading = (t:T,value:Reading) => ({
   yes:t('يقرأ من المصحف','Reads the Quran'),
   no:t('يحتاج مساعدة في القراءة','Needs reading help'),
@@ -22,7 +22,7 @@ function ApplicationRow({p,item,edit}:{p:ScreenProps;item:Applicant;edit:()=>voi
   const f = item.fields
   const date = clockAt(new Date(f.status === 'open' ? item.createdAt : item.updatedAt ?? item.createdAt)).date
   const label = t('تعديل','Edit')
-  return <Row wrap style={rule}>
+  return <Row wrap style={rule()}>
     <Stack gap={2} style={{...flex,flexBasis:180}}>
       <Txt size={17} weight="bold">{f.name}</Txt>
       <Hint>{join(f.branch, t('السن ','Age ')+f.age)}</Hint>
@@ -47,7 +47,7 @@ function CircleRow({p,item}:{p:ScreenProps;item:Circle}) {
   const branches = [...new Set(students.map(s => s.branch).filter(Boolean))].join(t('، ',', '))
   const when = join(fullDate(next.date,lang),timeLabel(next.time,lang))
   const label = t('فتح الحصة','Open lesson')
-  return <Row wrap style={rule}>
+  return <Row wrap style={rule()}>
     <Stack gap={3} style={{...flex,flexBasis:208}}>
       <Txt weight="bold" size={17}>{title}</Txt>
       <Hint>{join(staffName(p,next.teacherId),activityName(t,next.activity),branches)}</Hint>

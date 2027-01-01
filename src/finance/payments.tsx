@@ -7,7 +7,8 @@ import {activityName} from '../requests/model'
 import {useClock} from '../requests/shared'
 import {useBookingBoundary} from '../requests/BookingFacts'
 import {bookingWarning, followUpLabel, receiptFollowUps} from '../requests/followUp'
-import {Button, Card, Choice, Empty, Field, NoticeBox, Row, Section, Stack, Tag, Txt} from '../ui'
+import {c, Button, Card, Choice, Empty, Field, NoticeBox, Row, Section, Stack, Tag, Txt} from '../ui'
+import {pick} from '../ui/palette'
 import {Cancel, Confirm, Detail, ListRow, Meta, MonthPicker, personLabel, ReviewChanged, SaveError, stamp, Status,
   useCurrentView, useFinance, useRecord, useReview, useViewState} from './common'
 import {currentMonth, decide, newest, pendingFirst, receiptAmount, receiptMatch} from './model'
@@ -15,7 +16,7 @@ import {eligibleChange, linkedChange, validMonth} from './policy'
 import {money} from './money'
 import {AvailableMethods} from './methods'
 import {changeLabel, periodName, purposeName, receiptBookingIssue, receiptReview, ReceiptDetails, ReceiptForm, type PreparedTransfer} from './receipt'
-import {BillingSummary, feeInk, MoveSettlement} from '../billing/Summary'
+import {BillingSummary, MoveSettlement} from '../billing/Summary'
 import {suggestedPayment} from '../billing/model'
 import {subscriptionChecks} from '../billing/projection'
 import {maskedWallet, walletSuffix} from './transfer'
@@ -36,7 +37,7 @@ function ReceiptRow({entry, office=false, first=false}: {entry:Entry; office?:bo
     <Row wrap style={{justifyContent:'space-between'}}>
       <Stack gap={3} style={{flexShrink:1}}>
         {office && <Txt weight="bold">{name} · {student?.code}</Txt>}
-        <Txt weight="bold" color={feeInk} size={18}>{total} · {monthName(f.month,lang)}</Txt>
+        <Txt weight="bold" color={c.fee} size={18}>{total} · {monthName(f.month,lang)}</Txt>
         <Meta>{purposeName(f.purpose,t)}{f.period ? ' · '+periodName(f.period,t) : ''}{f.support ? t(' مع دعم إضافي',' with sponsorship') : ''}</Meta>
         {!!f.walletLast4 && <Meta>{t('محفظة المُرسل','Sender wallet')} · {maskedWallet(f.walletLast4)}</Meta>}
       </Stack>
@@ -175,9 +176,9 @@ export function Parents() {
       <Button icon={FileUp} accent="money" variant={tuition?'primary':'outline'} label={t('رفع إيصال الدفع','Submit a receipt')} onPress={()=>setAdding('new')}/>
       {updates.slice(0,expanded?updates.length:1).map(n=>{
         const m=n.termMessage
-        return <Stack key={n.id} gap={6} style={{backgroundColor:'#FFF3E6',padding:14,borderRadius:16}}>
+        return <Stack key={n.id} gap={6} style={{backgroundColor:pick('#FFF3E6','#3A2A17'),padding:14,borderRadius:16}}>
           <Row wrap style={{justifyContent:'space-between'}}>
-            <Txt weight="bold" color={feeInk}>{t('رسالة الإدارة','Office update')} · {monthName(m.month,lang)}</Txt>
+            <Txt weight="bold" color={c.fee}>{t('رسالة الإدارة','Office update')} · {monthName(m.month,lang)}</Txt>
             <Meta>{fullDate(n.date,lang)}</Meta>
           </Row>
           <Txt weight="medium" selectable>{lang==='en' && n.bodyEn || n.body}</Txt>
@@ -196,7 +197,7 @@ export function Parents() {
     </Card>
     {ownChanges.filter(x=>follow.has(x.id) && (follow.get(x.id)?.state!=='reviewed' || follow.get(x.id)?.issue)).map(x=><Card key={x.id}>
       <Txt weight="bold">{changeLabel(x,t,lang)}</Txt>
-      {!!x.booking?.amount && !!x.booking.currency && <Txt weight="bold" color={feeInk}>{money(x.booking.amount,x.booking.currency)}</Txt>}
+      {!!x.booking?.amount && !!x.booking.currency && <Txt weight="bold" color={c.fee}>{money(x.booking.amount,x.booking.currency)}</Txt>}
       <Txt>{followUpLabel(t,lang,follow.get(x.id)!)}</Txt>
       {canUpload(x) && <Button icon={FileUp} variant="soft" label={t('رفع إيصال لهذا الطلب','Add receipt for this request')}
         onPress={()=>{
@@ -259,7 +260,7 @@ export function Reviews() {
     <Row wrap gap={8}>{[
       ['all',t('الكل','All')], ['pending',t('قيد المراجعة','Pending')], ['approved',t('معتمدة','Approved')], ['rejected',t('مرفوضة','Rejected')],
     ].map(([key,label])=><Choice key={key} label={label} selected={filter===key} onPress={()=>setFilter(key)}/>)}</Row>
-    {list[0]?.fields.status==='pending' && <Txt color={feeInk} weight="medium">{t('ابدأ هنا · الأقدم أولًا','Start here · Oldest first')}</Txt>}
+    {list[0]?.fields.status==='pending' && <Txt color={c.fee} weight="medium">{t('ابدأ هنا · الأقدم أولًا','Start here · Oldest first')}</Txt>}
     {!list.length && <Empty title={filter==='pending' && !monthly && !q && !wallet ?
       t('لا توجد إيصالات قيد المراجعة','No receipts are awaiting review') : t('لا توجد إيصالات مطابقة','No matching receipts')}/>}
     {list.slice(0,limit).map((e,index)=><ReceiptRow key={e.id} entry={e} office first={index===0 && e.fields.status==='pending'}/>)}
@@ -295,17 +296,17 @@ function SubscriptionCheck({month,students}: {month:string; students:Set<string>
     </Row>
     {!rows.length && <Meta>{t('لا يوجد طلاب مطابقون.', 'No matching students.')}</Meta>}
     {rows.slice(0,limit).map(r=><ListRow key={r.student.id}>
-      <Txt weight="bold" color="#172440">{personLabel(r.student,lang)} · {r.student.code}</Txt>
-      {r.unpaid===2 && <Txt weight="bold" color={feeInk}>{t('الدخول موقوف الآن بسبب الرسوم','Access paused now for unpaid fees')}</Txt>}
+      <Txt weight="bold" color={pick('#172440','#E8EDF5')}>{personLabel(r.student,lang)} · {r.student.code}</Txt>
+      {r.unpaid===2 && <Txt weight="bold" color={c.fee}>{t('الدخول موقوف الآن بسبب الرسوم','Access paused now for unpaid fees')}</Txt>}
       {r.unpaid===1 && <Meta>{t('حلقة واحدة دون اكتمال السداد','One unpaid lesson attended')}</Meta>}
       {r.unpaid===null && <Meta>{t('حدّث البيانات أو راجع المدير للتحقق من إيقاف الدخول بسبب الرسوم.',
         'Refresh or ask the manager to check the fee hold.')}</Meta>}
-      {r.older.map(b=><Txt key={b.currency} weight="bold" color={feeInk}>
+      {r.older.map(b=><Txt key={b.currency} weight="bold" color={c.fee}>
         {t('متأخرات قبل هذا الشهر · ','Earlier debt · ')}{money(b.remaining,b.currency)}</Txt>)}
       {r.oldest && <Meta>{t('أقدم استحقاق · ','Oldest due · ')}{fullDate(r.oldest,lang)}
         {r.olderPending?t(' · إيصال سابق قيد المراجعة',' · Earlier receipt pending'):''}</Meta>}
       {r.balances.map(b=><Stack gap={2} key={b.currency}>
-        <Txt weight="bold" color={feeInk}>{b.remaining===zero?
+        <Txt weight="bold" color={c.fee}>{b.remaining===zero?
           t('رسوم الشهر المستحقة مسددة · ','Month’s due fees paid · ')+money(b.paid,b.currency):
           (b.paid>zero?t('سداد جزئي · المتبقي للشهر ','Partially paid · Month balance '):
             t('المستحق للشهر · ','Due for month · '))+money(b.remaining,b.currency)}</Txt>
@@ -323,8 +324,8 @@ function SubscriptionCheck({month,students}: {month:string; students:Set<string>
           'No matching fee in this currency for the month.')}</Meta>}
         {p.pending>zero && <Meta>{t('قيد المراجعة · ','Pending review · ')}{money(p.pending,p.currency)}</Meta>}
         {p.rejected>zero && <Meta>{t('إيصالات مرفوضة · ','Rejected receipts · ')}{money(p.rejected,p.currency)}</Meta>}
-        {p.credit>zero && <Stack style={{backgroundColor:'#FFF0D9',padding:8,borderRadius:10}}>
-          <Txt weight="medium" color={feeInk}>{t('رصيد زائد للشهر · ','Excess credit for month · ')}{money(p.credit,p.currency)}</Txt>
+        {p.credit>zero && <Stack style={{backgroundColor:pick('#FFF0D9','#3A2A17'),padding:8,borderRadius:10}}>
+          <Txt weight="medium" color={c.fee}>{t('رصيد زائد للشهر · ','Excess credit for month · ')}{money(p.credit,p.currency)}</Txt>
           <Meta>{t('راجع الإدارة. لا يُرحّل الرصيد تلقائيًا.','Check with the office. No automatic carryover.')}</Meta>
         </Stack>}
       </Stack>)}

@@ -3,6 +3,7 @@ import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-nati
 import { Eye, EyeOff, LibraryBig } from 'lucide-react-native';
 import { getTafsir, spokenWords, type Ayah } from '../../packages/quran';
 import { Action, AlertNote, Card, color, Label, Line, Row, useUI, Verse, webPressed } from './ui';
+import { themed, pick } from '../ui/palette';
 
 export function TafsirPane({ ayah, size }: { ayah: Ayah; size: number }) {
   const { ar, lang, t } = useUI();
@@ -99,8 +100,8 @@ export function HiddenWords({ ayah, size }: { ayah: Ayah; size: number }) {
   );
 }
 
-const styles = StyleSheet.create({
-  commentary: { borderColor: '#E6D6B1', backgroundColor: '#FFFCF3', gap: 9, padding: 15 },
+const styles = themed(() => StyleSheet.create({
+  commentary: { borderColor: pick('#E6D6B1','#4A4230'), backgroundColor: pick('#FFFCF3','#211F18'), gap: 9, padding: 15 },
   explanation: { writingDirection: 'rtl', textAlign: 'right', fontFamily: 'Awtad', color: color.ink },
   attribution: { color: color.action, fontFamily: 'AwtadMedium', fontSize: 14, lineHeight: 23,
     textDecorationLine: 'underline', paddingVertical: 4 },
@@ -109,6 +110,6 @@ const styles = StyleSheet.create({
     minHeight: 51, minWidth: 52, maxWidth: '100%', paddingHorizontal: 8, justifyContent: 'center',
     alignItems: 'center', borderWidth: 1, borderRadius: 12, borderColor: color.line, backgroundColor: color.paper,
   },
-  cover: { borderStyle: 'dashed', borderColor: '#91BBA9', backgroundColor: '#E8F4ED' },
+  cover: { borderStyle: 'dashed', borderColor: pick('#91BBA9','#4F7A6B'), backgroundColor: pick('#E8F4ED','#18352E') },
   number: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center' },
-});
+}));

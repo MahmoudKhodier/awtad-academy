@@ -16,6 +16,7 @@ import type { LearningScreenProps, Notebook, Passage, ReadingPosition } from './
 import { boardKey, useBoardReferences } from './BoardReferences';
 import { restoreBoard } from './ink';
 import { useDocument } from './useDocument';
+import { themed } from '../ui/palette';
 
 type PickerTab = 'search' | 'index' | 'saved';
 export type SavedTab = 'bookmarks' | 'difficult' | 'mastered' | 'boards';
@@ -358,7 +359,7 @@ function ListEntry({ number, title, subtitle, verse, onPress, active, accent, te
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   section: {
     flexBasis: '45%', flexGrow: 1, minHeight: 48, gap: 2, paddingHorizontal: 6, paddingVertical: 10,
     justifyContent: 'center', alignItems: 'center', borderRadius: 14, borderWidth: 1,
@@ -375,4 +376,4 @@ const styles = StyleSheet.create({
   },
   active: { backgroundColor: color.mint, borderColor: color.action, borderBottomColor: color.action },
   preview: { fontFamily: 'AwtadQuran', fontSize: 20, color: color.ink, lineHeight: 39, textAlign: 'right', writingDirection: 'rtl' },
-});
+}));

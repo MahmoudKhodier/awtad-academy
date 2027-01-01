@@ -4,6 +4,7 @@ import {Copy, Phone} from 'lucide-react-native'
 import {setStringAsync} from 'expo-clipboard'
 import type {Entry} from '../core/types'
 import {Button, NoticeBox, Row, Stack, Txt} from '../ui'
+import {pick} from '../ui/palette'
 import {Confirm, Meta, useCurrentView, useFinance, useRecord, useReview} from './common'
 import {dialData, transferPreview} from './transfer'
 
@@ -47,8 +48,8 @@ function TransferActions({preview,method,amount,currency,ready}:Props & {preview
       if (current()) setFeedback(t('تعذّر فتح شاشة الاتصال. يمكنك نسخ الرسالة.', 'Dial screen unavailable. You can copy the message.'))
     }
   }
-  return <Stack gap={10} style={{backgroundColor:'#FFF3E5',padding:14,borderRadius:14}}>
-    <Txt weight="bold" color="#923D08" heading>{t('راجع رسالة التحويل','Review transfer message')}</Txt>
+  return <Stack gap={10} style={{backgroundColor:pick('#FFF3E5','#3A2A17'),padding:14,borderRadius:14}}>
+    <Txt weight="bold" color={pick('#923D08','#FFBE8A')} heading>{t('راجع رسالة التحويل','Review transfer message')}</Txt>
     {message.split('\n').map((line,i)=><Txt key={i} selectable weight={line===code?'bold':'medium'}
       style={line===code ? {writingDirection:'ltr',textAlign:'left'} : undefined}>{line}</Txt>)}
     {method.fields.dialFormat==='transfer' && !code &&

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react'
 import type { Lesson, T } from '../core/types'
 import { clockAt, fullDate, plusDays, today } from '../core/time'
 import { Button, Card, Choice, NoticeBox, Row, Stack, Tag, Txt, c } from '../ui'
+import { pick } from '../ui/palette'
 import { Columns, DayInput, Filters, Hint, ListRow, Rows, TeacherInput, Title, join, lessonWhen,
   staffName, studentName, useSave, type P } from './common'
 import { validDay } from './rules'

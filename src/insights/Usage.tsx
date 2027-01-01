@@ -3,7 +3,7 @@ import { fullDate, plusDays, today } from '../core/time'
 import { Hint, ListRow, Rows, Title, join, matches, personName, type P } from '../office/common'
 import { Button, Card, Field, NoticeBox, Row, Stack, Tag, Touch, Txt, c, useLayout } from '../ui'
 import { demoUsage, recent, welcomeText, type UsageSnapshot, type UsageState } from './client'
-import { CopyText, Export, ReportChoices, Restricted, indigo, reportCurrent, tint } from './shared'
+import { CopyText, Export, ReportChoices, Restricted, reportCurrent } from './shared'
 
 type Filter = 'all'|'recent'|'activated'|UsageState
 
@@ -85,9 +85,9 @@ function Accounts({p}:{p:P}) {
             return <Touch key={state} accessibilityLabel={join(labels[state],number)} accessibilityState={{selected:active}}
               onPress={() => choose(active ? 'all' : state)}
               style={{flexBasis:width/Math.max(1,fontScale) < 640 ? '45%' : 120,flexGrow:1,flexShrink:1,
-                minHeight:44,padding:12,borderRadius:12,backgroundColor:active ? indigo : tint}}>
-              <Txt weight="bold" size={22} color={active ? c.white : indigo}>{number}</Txt>
-              <Txt size={14} color={active ? c.white : c.ink}>{active ? '✓ '+labels[state] : labels[state]}</Txt>
+                minHeight:44,padding:12,borderRadius:12,backgroundColor:active ? c.indigo : c.indigoSoft}}>
+              <Txt weight="bold" size={22} color={active ? c.onSolid : c.indigo}>{number}</Txt>
+              <Txt size={14} color={active ? c.onSolid : c.ink}>{active ? '✓ '+labels[state] : labels[state]}</Txt>
             </Touch>
           })}
         </Row>
@@ -114,7 +114,7 @@ function Accounts({p}:{p:P}) {
                 onPress={() => showPreview(draft ? '' : row.id)}/> :
               <Button compact variant="outline" label={open} accessibilityLabel={join(open,row.name)}
                 onPress={() => p.go('student',{id:row.id})}/>}>
-            {draft && <Stack style={{padding:14,backgroundColor:tint,borderRadius:12}} gap={8}>
+            {draft && <Stack style={{padding:14,backgroundColor:c.indigoSoft,borderRadius:12}} gap={8}>
               <Txt weight="bold">{join(t('مسودة لأسرة','Draft for the family of'),row.name)}</Txt>
               <Hint>{t('تحقّق من هوية وليّ الأمر قبل التواصل. النسخ لا يرسل الرسالة.',
                 'Verify the guardian before contacting them. Copying does not send the message.')}</Hint>

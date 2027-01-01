@@ -24,12 +24,12 @@ export function Workday({date,title,info,children,roleLabel,icon:Icon=CalendarDa
     <Row wrap gap={6} style={{justifyContent:'space-between'}}>
       <Row gap={7} style={{maxWidth:'100%'}}>
         <Icon size={18} strokeWidth={2} color={c.gold}/>
-        <Txt size={14} color={roleLabel?c.gold:c.white} weight="bold">{roleLabel||date}</Txt>
+        <Txt size={14} color={roleLabel?c.gold:c.onNav} weight="bold">{roleLabel||date}</Txt>
       </Row>
       {!!roleLabel && <Txt size={14} color="#E0EEFF" weight="medium">{date}</Txt>}
     </Row>
     <Row wrap gap={6}>
-      <Txt heading weight="bold" color={c.white} size={23} style={{flexBasis:155,flexGrow:1}}>{title}</Txt>
+      <Txt heading weight="bold" color={c.onNav} size={23} style={{flexBasis:155,flexGrow:1}}>{title}</Txt>
       {children}
     </Row>
     {!!info && <Txt size={15} color="#E0EEFF">{info}</Txt>}

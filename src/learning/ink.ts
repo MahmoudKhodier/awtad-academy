@@ -7,6 +7,8 @@ export const labelLimit = 48;
 export const textLimit = 80;
 export const widths = [3, 6, 11, 18] as const;
 export const papers = ['plain', 'lined', 'grid'] as const;
+// A board is a picture shared with others. Keep its paper light in every theme.
+export const sheet = { paper: '#FFFEF9', forest: '#0A514F', ink: '#172846', muted: '#52637A' } as const;
 export const inks = {
   black: '#203530',
   green: '#146148',

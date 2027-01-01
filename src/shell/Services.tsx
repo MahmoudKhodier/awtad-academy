@@ -4,7 +4,7 @@ import {
  Gamepad2,Presentation,Link2,ChevronDown,ChevronUp,ChevronLeft,ChevronRight,
  LogIn,LogOut,MessageCircle,RefreshCw,Search,Settings,UsersRound,
 } from 'lucide-react-native'
-import {Button,Card,Choice,Empty,Field,Line,NoticeBox,Row,Section,Split,Stack,Tile,Touch,Txt,c,useLayout} from '../ui'
+import {useScheme, Button,Card,Choice,Empty,Field,Line,NoticeBox,Row,Section,Split,Stack,Tile,Touch,Txt,c,useLayout} from '../ui'
 import {UpdateSettings} from '../updates'
 import {PushSettings} from '../push'
 import {Illustration} from '../catalog/Illustration'
@@ -18,7 +18,7 @@ import {onlineHold} from '../core/attendance'
 import {groups as helpGroups,searchTopics,topicsFor,type HelpGroup} from './help'
 import {normalize} from '../core/time'
 import {icons,directory,pageTitle} from './directory'
-import {accents,toneFor} from '../ui/palette'
+import {pick,accents,toneFor} from '../ui/palette'
 import type {Session} from '../core/session'
 
 type Page=ScreenProps&{session:Session;signOut:()=>void}
@@ -232,6 +232,7 @@ const SearchResult=React.memo(function SearchResult({hit,i,active,ar,pick}:{
  hit:Hit;i:number;active:boolean;ar:boolean;pick:(hit:Hit)=>void
 }){
  const {route:target,title,description}=hit
+ useScheme() // This row is memoized, so follow the colours directly.
  const Mark=serviceIcon(target),Arrow=ar?ChevronLeft:ChevronRight
  const tone=accents[target.activity&&target.name==='program'?activityActions[target.activity]:toneFor(target.name,target.sub)]
  return <Touch testID={'hit-'+i} onPress={()=>pick(hit)}
@@ -241,7 +242,7 @@ const SearchResult=React.memo(function SearchResult({hit,i,active,ar,pick}:{
   <Row gap={10}>
    {target.name==='program'&&target.activity?<Illustration small width={43} activity={target.activity}/>:
      <View style={{width:36,height:36,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:active?tone.solid:tone.soft}}>
-       <Mark color={active?c.white:tone.solid} size={20}/>
+       <Mark color={active?c.onSolid:tone.solid} size={20}/>
      </View>}
    <Stack gap={0} style={{flex:1}}>
     <Txt size={16} weight="medium" color={tone.ink}>{title}</Txt>
@@ -268,6 +269,11 @@ function SettingsPage(p:Page){
     <Card>
      <Section title={t('لغة العرض','Language')}/>
      <Row wrap>{(['ar','en'] as const).map(k=><Choice key={k} label={k==='ar'?'العربية':'English'} selected={lang===k} onPress={()=>s.language(k)}/>)}</Row>
+    </Card>
+    <Card>
+     <Section title={t('شكل التطبيق','Appearance')}/>
+     <Row wrap>{([['light',t('فاتح','Light')],['dark',t('غامق','Dark')],['system',t('مثل الجهاز','Same as device')]] as const).map(([k,name])=>
+      <Choice key={k} label={name} selected={s.theme===k} onPress={()=>s.appearance(k)}/>)}</Row>
     </Card>
    </Stack>
    <Stack>
@@ -379,7 +385,7 @@ function ServiceGrid({items,p,quick=false}:{items:Hit[];p:Page;quick?:boolean}){
      borderRadius:15,borderWidth:1,borderColor:quick?tone.soft:c.line,backgroundColor:quick?tone.soft:c.white,
      paddingHorizontal:8,paddingVertical:stacked?10:9}}>
      <View style={{backgroundColor:tone.solid,width:37,height:37,borderRadius:12,justifyContent:'center',alignItems:'center'}}>
-      <Mark size={21} strokeWidth={2} color={c.white}/>
+      <Mark size={21} strokeWidth={2} color={c.onSolid}/>
      </View>
      <Txt weight="bold" size={width<380?14:15} color={tone.ink} align={stacked&&!full?'center':undefined}>{title}</Txt>
    </Touch>

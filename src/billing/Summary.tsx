@@ -3,6 +3,7 @@ import type {ScreenProps, T} from '../core/types'
 import {fullDate, today} from '../core/time'
 import {money} from '../finance/money'
 import {Button, Row, Stack, Txt, c} from '../ui'
+import {pick} from '../ui/palette'
 import {canReadTuition, dues, plans, renewalWindow, totals, unpaidLessons, refundReviewNeeded, refundReviewMessage,
   type Cadence, type Due, type Plan, type Renewal} from './model'
 import {displayRefund} from './projection'
@@ -12,14 +13,13 @@ import {FamilyBalance} from '../balance/Family'
 
 type View=Pick<ScreenProps,'actor'|'data'|'lang'|'t'|'go'> & Partial<Pick<ScreenProps,'student'>>
 const zero=BigInt(0)
-export const feeInk='#A6450B'
-const panel={padding:14,borderRadius:14,backgroundColor:'#FFF0D9'}
+const panel=()=>({padding:14,borderRadius:14,backgroundColor:c.feeSoft})
 
 export const cadenceName=(cadence:Cadence,t:T)=>cadence==='half'?t('نصف شهر','Half-month'):t('شهر','Monthly')
 export function NextPrice({p,next}:{p:View;next:Renewal}) {
   const {lang,t}=p
   return <Stack gap={3}>
-    <Txt weight="bold" color={feeInk}>{t('الاستحقاق القادم · ','Next due · ')}{fullDate(next.start,lang)} · {money(next.amount,next.currency)}</Txt>
+    <Txt weight="bold" color={c.fee}>{t('الاستحقاق القادم · ','Next due · ')}{fullDate(next.start,lang)} · {money(next.amount,next.currency)}</Txt>
     <Txt size={14}>{t('حتى ','Through ')}{fullDate(next.end,lang)} · {t('عدد الحصص ','Lessons ')}{next.sessions}</Txt>
     {next.increased && <Txt size={14} weight="medium">{t('المبلغ يشمل زيادة 10% في أول يوليو.','Includes the 10% increase on 1 July.')}</Txt>}
   </Stack>
@@ -35,13 +35,13 @@ export function PaymentState({items,t,compact,lessons=unpaidLessons(items)}:{
       const pending=items.reduce((sum,d)=>d.currency===b.currency?sum+d.pending:sum,zero)
       const uncovered=b.remaining-pending
       return <Stack key={b.currency} gap={2}>
-        <Txt weight="bold" size={pending>zero?15:19} color={feeInk}>{b.remaining>zero?
+        <Txt weight="bold" size={pending>zero?15:19} color={c.fee}>{b.remaining>zero?
           t('المتبقي · ','Balance due · ')+money(b.remaining,b.currency):t('مسدّد بالكامل','Paid in full')+' · '+b.currency}</Txt>
         <Txt size={14}>{t('الرسوم حتى اليوم · ','Fees to date · ')}{money(b.amount,b.currency)}
           {t('  /  المعتمد · ','  /  Approved · ')}{money(b.paid,b.currency)}</Txt>
         {pending>zero && <>
           <Txt size={15}>{t('منه قيد المراجعة · ','Under review · ')}{money(pending,b.currency)}</Txt>
-          <Txt weight="bold" size={19} color={feeInk}>{uncovered>zero?
+          <Txt weight="bold" size={19} color={c.fee}>{uncovered>zero?
             t('المطلوب سداده الآن · ','Still to cover · '):t('لا يلزم سداد إضافي الآن · ','No further payment now · ')}
             {money(uncovered,b.currency)}</Txt>
         </>}
@@ -50,10 +50,10 @@ export function PaymentState({items,t,compact,lessons=unpaidLessons(items)}:{
     {items.some(d=>d.pending>zero) && <Txt size={14} weight="medium">{t(
       'لا تكرّر سداد المبلغ قيد المراجعة. ينخفض الرصيد بعد الاعتماد فقط.',
       'Do not pay the amount under review again. Only approval reduces the balance.')}</Txt>}
-    {lessons===null?<Txt weight="medium" color="#172440">{t(
+    {lessons===null?<Txt weight="medium" color={pick('#172440','#E8EDF5')}>{t(
       'حدّث البيانات أو راجع المدير للتحقق من إيقاف الدخول بسبب الرسوم.',
       'Refresh or ask the manager to check the fee hold.')}</Txt>:
-    lessons>=2?<Txt weight="bold" color={feeInk}>{t(
+    lessons>=2?<Txt weight="bold" color={c.fee}>{t(
       'توقّف دخول الحلقات لعدم اكتمال السداد بعد حلقتين. ينتهي إيقاف الرسوم عند اعتماد السداد الكامل. إيقاف الغياب مستقل.',
       'Access paused for unpaid fees after two lessons. Full payment approval clears this hold. Absence holds are separate.')}</Txt>:
       lessons===1?<Txt weight="medium">{t('حضر الطالب حلقة دون اكتمال السداد. يتوقف الدخول بعد الحلقة الثانية.',
@@ -75,8 +75,8 @@ export function BillingSummary({p,studentId=p.student?.id,compact=false}:{p:View
   const next=current && renewalWindow(data,current,day)
   const items=dues(data,studentId,day)
   const oldest=items.find(d=>d.remaining>zero)
-  return <Stack gap={10}><FamilyBalance p={p} studentId={studentId}/><Stack style={panel} gap={8}>
-    <Txt heading weight="bold" color={feeInk}>{t('حالة سداد الاشتراك','Tuition status')}</Txt>
+  return <Stack gap={10}><FamilyBalance p={p} studentId={studentId}/><Stack style={panel()} gap={8}>
+    <Txt heading weight="bold" color={c.fee}>{t('حالة سداد الاشتراك','Tuition status')}</Txt>
     {items.length?<PaymentState t={t} items={items} compact={compact}/>:<Txt size={17} color={c.ink} weight="bold">{current?.mode==='current' &&
       current.term.start>day && !current.cancelled ?
       t('أول استحقاق · ','First due · ')+fullDate(current.term.start,lang)+' · '+money(current.amount,current.currency):
@@ -85,11 +85,11 @@ export function BillingSummary({p,studentId=p.student?.id,compact=false}:{p:View
         next?t('لا توجد رسوم مسجّلة عن المدة الحالية.','No fee recorded for this term.'):
           t('لا توجد رسوم اشتراك مسجّلة هنا. راجع الإدارة قبل السداد.','No fee is on file. Check with the office before paying.')}</Txt>}
     {oldest && <Txt size={14}>{t('أقدم استحقاق · ','Oldest due · ')}{fullDate(oldest.start,lang)}</Txt>}
-    {next && <Stack gap={2} testID="next-renewal" style={{borderTopWidth:1,borderTopColor:'#DEBC91',paddingTop:9}}>
+    {next && <Stack gap={2} testID="next-renewal" style={{borderTopWidth:1,borderTopColor:pick('#DEBC91','#6B5233'),paddingTop:9}}>
       {current.renew ? <>
         <Txt size={14} weight="medium" color={c.ink}>{t('التجديد التلقائي · ','Auto-renewal · ')}{fullDate(next.start,lang)}</Txt>
         <Txt size={15} color={c.ink}>{t('سعر المدة القادمة فقط · ','Next term only · ')}{money(next.amount,next.currency)}</Txt>
-      </> : <Txt size={15} weight="medium" color={feeInk}>{t('التجديد متوقف. يمكنك التراجع قبل ','Renewal stopped. Undo before ')}{fullDate(next.start,lang)}</Txt>}
+      </> : <Txt size={15} weight="medium" color={c.fee}>{t('التجديد متوقف. يمكنك التراجع قبل ','Renewal stopped. Undo before ')}{fullDate(next.start,lang)}</Txt>}
     </Stack>}
     {(compact || !!current) && <Row wrap>
       {compact && <Button compact accent="money" variant="outline" label={t('عرض المدفوعات','View payments')} onPress={()=>go('payments')}/>}
@@ -108,7 +108,7 @@ export function RefundQuote({p,plan}:{p:View;plan:Plan}) {
   const quote=displayRefund(p.actor,p.data,plan)
   if (!quote && refundReviewNeeded(p.data,plan))
     return <Txt weight="medium" size={15} color={c.amber}>{refundReviewMessage(t)}</Txt>
-  if (!quote) return <Txt size={14} color="#172440">{t(
+  if (!quote) return <Txt size={14} color={pick('#172440','#E8EDF5')}>{t(
     'حدّث البيانات أو راجع المدير للتحقق من إمكانية الاسترداد.',
     'Refresh or ask the manager to check refund eligibility.')}</Txt>
   return <Stack gap={4}>
@@ -129,13 +129,13 @@ export function MoveSettlement({p,impact,preview=false}:{p:View;impact?:MoveImpa
   const {t,lang,actor}=p
   const family=actor.role==='parent'
   return <Stack gap={5}>
-    {!!impact.dates.length && <Txt weight="bold" color={feeInk}>{preview?t(
+    {!!impact.dates.length && <Txt weight="bold" color={c.fee}>{preview?t(
       'إذا أوقفت التجديد فلن تتمكن من دخول الحصص التي دُفعت رسوم تغييرها يوم ',
       'Stopping renewal will block access to lessons with paid changes on '):t(
       'الاشتراك لا يغطي الحصص التي دُفعت رسوم تغييرها يوم ',
       'The subscription does not cover lessons with paid changes on ')}
       {dateList(impact.dates,lang)}.</Txt>}
-    {impact.pendingChange && <Txt weight="bold" color={feeInk}>{preview?t(
+    {impact.pendingChange && <Txt weight="bold" color={c.fee}>{preview?t(
       'إذا أوقفت التجديد، فلن تتمكن الإدارة من تنفيذ تغيير موعد دُفعت رسومه بالفعل.',
       'Stopping renewal will prevent the office from applying a paid lesson change.'):t(
       'تعذّر تنفيذ تغيير موعد دُفعت رسومه لأن الاشتراك لا يغطي الموعد الجديد.',
@@ -162,8 +162,8 @@ export function TermBilling({p,plan,line,day}:{p:View;plan:Plan;line?:Due;day:st
   const {t,lang}=p
   const next=renewalWindow(p.data,plan,day)
   const stopped=!plan.renew?termMoveImpact(p.data,p.actor,plan,day):undefined
-  return <Stack gap={7} style={panel}>
-    {plan.mode==='current' && !plan.cancelled && <Txt weight="bold" color={feeInk}>
+  return <Stack gap={7} style={panel()}>
+    {plan.mode==='current' && !plan.cancelled && <Txt weight="bold" color={c.fee}>
       {cadenceName(plan.cadence,t)} · {money(plan.amount,plan.currency)}
     </Txt>}
     {line && <Txt size={15}>{t('المعتمد · ','Approved · ')}{money(line.paid,line.currency)}

@@ -10,6 +10,7 @@ import { gameTitle } from './Games';
 import { GameArt, GameReward } from './GameArt';
 import type { LearningProgress, MatchRound, MatchSide, Notebook } from './types';
 import type { Edit } from './useDocument';
+import { themed, pick } from '../ui/palette';
 
 export function MatchSheet({ round, edit, onProgress, onClose }: {
   round: MemoryRound;
@@ -260,15 +261,15 @@ function CardBack({ number, opening }: { number: string; opening: boolean }) {
           <Circle cx={43} cy={36} r={16.7} />
         </G>
       </Svg>
-      <Label size={18} weight="bold" center ink={opening ? color.white : color.honey}
+      <Label size={18} weight="bold" center ink={opening ? color.onSolid : color.honey}
         style={{ position: 'absolute' }}>{number}</Label>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   feedback: { gap: 8, minHeight: 78, justifyContent: 'center' },
-  result: { backgroundColor: color.cream, borderColor: '#F7D68F', padding: 17, gap: 4, alignItems: 'center' },
+  result: { backgroundColor: color.cream, borderColor: pick('#F7D68F','#6E5726'), padding: 17, gap: 4, alignItems: 'center' },
   verse: { backgroundColor: color.paper, padding: 12, gap: 3 },
   answer: { backgroundColor: color.mint, color: color.forest },
   column: { flex: 1, gap: 9, minWidth: 0 },
@@ -277,9 +278,9 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', gap: 2,
   },
   first: { backgroundColor: color.play, borderColor: color.playInk },
-  last: { backgroundColor: '#FFF0CA', borderColor: '#D8AB5D' },
+  last: { backgroundColor: pick('#FFF0CA','#3F3115'), borderColor: pick('#D8AB5D','#A88343') },
   visible: { backgroundColor: color.paper, borderColor: color.play },
-  pair: { backgroundColor: color.mint, borderColor: '#B6D8C9' },
-  tag: { paddingHorizontal: 6, backgroundColor: '#CAE9DA', borderRadius: 10 },
+  pair: { backgroundColor: color.mint, borderColor: pick('#B6D8C9','#3C6657') },
+  tag: { paddingHorizontal: 6, backgroundColor: pick('#CAE9DA','#1F4B40'), borderRadius: 10 },
   miss: { backgroundColor: color.rose, borderColor: color.red },
-});
+}));

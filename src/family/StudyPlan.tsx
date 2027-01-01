@@ -5,6 +5,7 @@ import { clockAt, fullDate, plusDays, timeLabel } from '../core/time'
 import { useClock } from '../requests/shared'
 import type { PlanItem } from '../core/types'
 import { Button, Card, Empty, Line, NoticeBox, Row, Section, Split, Stack, Txt, accents, c, useLayout } from '../ui'
+import { pick } from '../ui/palette'
 import { WeekProgress } from './Today'
 import { display, lessonName, passageTitle, planLabel, studentInfo, verseRange, type FamilyProps } from './model'
 import { canAskInstructor, familyDay, planDayLinks, readingWeeks, recentActivity, reportHomework } from './studyData'
@@ -50,7 +51,7 @@ function Reading({ p, item, date, primary, children }: {
         style={primary ? cell : !stack && { maxWidth: '46%', paddingHorizontal: 7 }}
         accessibilityLabel={(done ? t('تراجع عن الإتمام', 'Undo completion') : toggle) + ' · ' + context} />
   return <Stack gap={6} style={primary ? {
-    backgroundColor: '#ECF7FA', borderRadius: 14, marginVertical: 6, marginHorizontal: -6,
+    backgroundColor: pick('#ECF7FA','#142E39'), borderRadius: 14, marginVertical: 6, marginHorizontal: -6,
     paddingVertical: 12, paddingHorizontal: 10,
     [ar ? 'borderRightWidth' : 'borderLeftWidth']: 3, borderColor: accents.plan.solid,
   } : { paddingVertical: 10 }}>

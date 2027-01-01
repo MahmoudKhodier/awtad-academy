@@ -7,6 +7,7 @@ import { destinations, publicPhones } from './destinations'
 import { clearCatalogDrafts, draftKey, example, latestReference, receivedRequest, saveDraft, submitDraft } from './drafts'
 import { requestLink, requestPreview } from './handoff'
 import { accents, activityColors } from './palette'
+import { c, setScheme } from '../ui/palette'
 import { policyCopy, policyWarning } from './policies'
 import { campDestination } from './publicConfig'
 
@@ -127,12 +128,23 @@ test('lesson terms separate the six-hour deadline and advice, 24-hour receipt ho
   }
 })
 
-test('programme and purpose colours meet a 4.5:1 text contrast minimum', () => {
+test('programme and purpose colours meet a 4.5:1 text contrast minimum', t => {
   function luminance(color:string) {
     const channels = [1,3,5].map(i => parseInt(color.slice(i, i + 2), 16) / 255)
     const [r,g,b] = channels.map(v => v <= 0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4)
     return 0.2126*r + 0.7152*g + 0.0722*b
   }
-  for (const {ink,pale} of [...Object.values(accents), ...Object.values(activityColors).map(c => ({ink:c.hero, pale:c.tint}))])
-    assert.ok((luminance(pale)+0.05) / (luminance(ink)+0.05) >= 4.5)
+  const ratio = (a:string, b:string) => {
+    const [x,y] = [luminance(a)+0.05, luminance(b)+0.05]
+    return Math.max(x/y, y/x)
+  }
+  t.after(() => setScheme('light'))
+  for (const scheme of ['light','dark'] as const) {
+    setScheme(scheme)
+    for (const {ink,pale} of [...Object.values(accents), ...Object.values(activityColors).map(({ink,tint}) => ({ink, pale:tint}))]) {
+      assert.ok(ratio(ink, pale) >= 4.5, scheme+' '+ink)
+      assert.ok(ratio(ink, c.white) >= 4.5, scheme+' '+ink+' on a card')
+    }
+    for (const {hero,onHero} of Object.values(activityColors)) assert.ok(Math.min(ratio(hero, c.onNav), ratio(hero, onHero)) >= 4.5)
+  }
 })

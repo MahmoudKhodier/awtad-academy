@@ -4,6 +4,7 @@ import { Archive, BookOpen, CalendarClock, Check, ChevronDown, ChevronLeft, Chev
 import type { Entry } from '../core/types'
 import { uid } from '../core/time'
 import { Button, Card, Field, NoticeBox, Row, Section, Stack, Tag, Touch, Txt, accents, c, useLayout } from '../ui'
+import { pick } from '../ui/palette'
 import { List, Meta, Options, Unavailable, divider, fill, matches, useCommit, useCommunity } from './common'
 import { acknowledge, archived, categoryOf, conversations, mediumOf, sameConversation, threadAssignments } from './model'
 import { categoryLabels, mediaLabels, VoicePlayer } from './Media'
@@ -190,7 +191,7 @@ function Inbox() {
           const subject = e.fields.title?.trim()
           return <Touch key={e.id} accessibilityLabel={t('عرض ', 'Open ') + [title, codeLabel, subject].filter(Boolean).join(' · ')}
             accessibilityHint={[preview,details].filter(Boolean).join(' · ')} onPress={() => go('messages', { id: e.id })}
-            style={{...divider, minHeight:56, paddingBottom:4, gap:5}} hoverStyle={{ backgroundColor:'#FFF5F9' }}>
+            style={{...divider(), minHeight:56, paddingBottom:4, gap:5}} hoverStyle={{ backgroundColor:pick('#FFF5F9','#2C2233') }}>
             <Row gap={8}>
               <Stack style={fill} gap={2}>
                 <Txt natural weight="bold" size={17} lines={sharedFamily && !subject ? undefined : 2} color={c.forest}>{subject || title}</Txt>
@@ -222,7 +223,7 @@ function ArchiveView() {
     <Options labels={{ all: t('كل الصيغ', 'All formats'), ...mediaLabels(t) }} value={medium} change={setMedium} />
     <Options labels={{ all: t('كل الأنواع', 'All categories'), ...categoryLabels(t) }} value={category} change={setCategory} />
     <Field label={t('بحث بالاسم أو في نص الرسائل', 'Search by name or message')} value={query} onChangeText={search} />
-    <List items={list} render={e => <Stack key={e.id} gap={6} style={divider}>
+    <List items={list} render={e => <Stack key={e.id} gap={6} style={divider()}>
       <Row>
         <Stack style={fill} gap={4}>
           <Txt weight="bold">{address(e)}</Txt>

@@ -44,7 +44,7 @@ export function PolicyScreen({p, policy}: {p: Page; policy: Policy}) {
     <Split at={880} ratio={1.8}>
       <Card>
         <Row><SymbolBox icon={rules ? BookOpen : ShieldCheck} tone={rules
-          ? {ink:activityColors.online.hero, pale:activityColors.online.tint}
+          ? {ink:activityColors.online.ink, pale:activityColors.online.tint}
           : policy === 'refund' ? accents.money : accents.dates}/><Txt heading size={21} weight="bold">{title}</Txt></Row>
         <Txt size={14} color={c.muted}>
           {rules ? t('ملخّص شروط الاشتراك في الحلقات الفردية على زووم.', 'Summary of individual Zoom lesson terms.')
@@ -73,8 +73,8 @@ export function About({p}: {p: Page}) {
   return <Stack>
     <Split at={780} ratio={1.45}>
       <Stack>
-        <Card style={{backgroundColor: c.forest, borderColor: c.forest}}>
-          <Txt size={25} weight="bold" color={c.white} heading>{t('أكاديمية أوتاد', 'Awtad Academy')}</Txt>
+        <Card style={{backgroundColor: c.deep, borderColor: c.deep}}>
+          <Txt size={25} weight="bold" color={c.onNav} heading>{t('أكاديمية أوتاد', 'Awtad Academy')}</Txt>
           <Txt color="#E1F5EB">{t('نتعلّم القرآن ونمارس الرياضة ونكتشف مهارات جديدة. يشارك ولي الأمر في متابعة التقدّم من أول يوم.',
             'Learn Quran, play sport and discover new skills. Families can follow each learner’s progress from day one.')}</Txt>
           <Txt size={15} color="#FFDA94">{t('مؤسسة أوتاد الخير · رقم 880', 'Awtad Al Khair Foundation · No. 880')}</Txt>

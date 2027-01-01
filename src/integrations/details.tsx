@@ -3,6 +3,7 @@ import type {ScreenProps,T} from '../core/types'
 import {fullDate} from '../core/time'
 import {money} from '../finance/money'
 import {Button,c,Field,Line,NoticeBox,Row,Stack,Txt} from '../ui'
+import {pick} from '../ui/palette'
 import type {FinanceLine,IntegrationInput,IntegrationResult,Reconciliation,ScheduleLine} from './client'
 import {findingLabel} from './feedback'
 import {totals} from './model'
@@ -78,7 +79,7 @@ export function FinanceRows({p,rows}:{p:ScreenProps;rows:FinanceLine[]}) {
   const {t}=p
   const [shown,setShown]=useState(25)
   return <Stack gap={10}>
-    <Txt weight="bold" color="#98430C">{t('عدد الحركات','Rows')} · {rows.length}</Txt>
+    <Txt weight="bold" color={pick('#98430C','#FFBE8A')}>{t('عدد الحركات','Rows')} · {rows.length}</Txt>
     {totals(rows).map(({currency,income,expense})=><Stack gap={2} key={currency}>
       <Txt weight="bold">{t('إيرادات','Income')} · {money(income,currency)}</Txt>
       <Txt weight="bold">{t('مصروفات','Expenses')} · {money(expense,currency)}</Txt>

@@ -34,7 +34,7 @@ export function useCommunity() {
 
 export const fill = { minWidth: 0, flex: 1 }
 export const column = { minWidth: 0, flexBasis: 320, flexGrow: 1, flexShrink: 1 }
-export const divider = { borderTopWidth: 1, borderColor: c.line, paddingTop: 12 }
+export const divider = () => ({ borderTopWidth: 1, borderColor: c.line, paddingTop: 12 })
 
 export function matches(query: string, ...fields: (string | undefined)[]) {
   if (!query.trim()) return true
@@ -190,7 +190,7 @@ export function Review({ children, build, inputs, label, submit, success, disabl
               {!!error && <NoticeBox text={error} tone="error" />}
             </Stack>
           </ScrollView>
-          <Row wrap gap={8} style={divider}>
+          <Row wrap gap={8} style={divider()}>
             <Button label={demo ? t('حفظ في التجربة', 'Save in demo') : submit} disabled={waiting || stale || !review.fits}
               onPress={send} />
             <Button label={t('تعديل', 'Edit')} variant="outline" disabled={waiting} onPress={close} />

@@ -18,6 +18,7 @@ import {
 } from './rounds';
 import type { Edit } from './useDocument';
 import type { LearningProgress, Notebook, QuizRound, RecallRound } from './types';
+import { themed, pick } from '../ui/palette';
 
 interface PracticeProps {
   reciterId: string;
@@ -214,7 +215,7 @@ function Answer({ text, id, position, ordered, onPress }: {
         focused && { borderColor: color.focus }, pressed && { opacity: 0.7 },
       ]}>
       <View style={[styles.number, chosen && { backgroundColor: color.play, borderColor: color.play }]}>
-        <Label weight="bold" size={15} ink={chosen ? color.white : color.muted} center>{number}</Label>
+        <Label weight="bold" size={15} ink={chosen ? color.onSolid : color.muted} center>{number}</Label>
       </View>
       <Verse size={23} center style={{ flex: 1 }}>{text}</Verse>
       {!ordered && <Check size={20} color={chosen ? color.play : 'transparent'} />}
@@ -401,22 +402,22 @@ export function RecallSheet({ round, reciterId, edit, onProgress, onClose }: Pra
   );
 }
 
-const styles = StyleSheet.create({
-  prompt: { backgroundColor: color.paper, borderColor: '#E3D9BE', padding: 14, gap: 9 },
+const styles = themed(() => StyleSheet.create({
+  prompt: { backgroundColor: color.paper, borderColor: pick('#E3D9BE','#4A4230'), padding: 14, gap: 9 },
   gap: { backgroundColor: color.lilac, color: color.playInk, textDecorationLine: 'underline' },
-  answerWord: { backgroundColor: '#E9DFFF', color: color.playInk },
+  answerWord: { backgroundColor: pick('#E9DFFF','#3B2C60'), color: color.playInk },
   answer: {
     borderWidth: 1.5, borderColor: color.playLine, borderRadius: 15, paddingVertical: 6, paddingHorizontal: 12,
     alignItems: 'center', gap: 10, minHeight: 54, backgroundColor: color.white,
   },
   chosen: { borderColor: color.play, backgroundColor: color.lilac },
   number: {
-    width: 30, height: 30, borderWidth: 1, borderColor: '#A89BC6',
+    width: 30, height: 30, borderWidth: 1, borderColor: pick('#A89BC6','#7C6BA6'),
     borderRadius: 16, justifyContent: 'center', alignItems: 'center',
   },
   feedback: { padding: 12, borderRadius: 14, gap: 4 },
   comparison: { minWidth: '47%', maxWidth: '100%', flexGrow: 1, flexShrink: 1, padding: 8, borderRadius: 14 },
-  solution: { backgroundColor: color.paper, borderColor: '#E3D9BE', borderWidth: 1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, gap: 4 },
+  solution: { backgroundColor: color.paper, borderColor: pick('#E3D9BE','#4A4230'), borderWidth: 1, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, gap: 4 },
   score: { alignItems: 'center', padding: 20, backgroundColor: color.mint, borderRadius: 16, gap: 8 },
   recall: { gap: 12, padding: 30, borderRadius: 16, backgroundColor: color.faint, alignItems: 'center' },
-});
+}));

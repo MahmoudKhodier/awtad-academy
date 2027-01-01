@@ -2,7 +2,7 @@ import React, { memo, useRef, useState } from 'react';
 import { type GestureResponderEvent, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import Svg, { Circle, G, Path, Rect, Text as SvgText, TSpan } from 'react-native-svg';
 import { getAyahByKey } from '../../packages/quran';
-import {
+import { sheet,
   addPoint, boardHeight, boardWidth, erase, pointAt, strokeLimit,
   type Artwork, type Caption, type Ink, type Paper, type Point, type Stroke, type Tool, type Width,
 } from './ink';
@@ -153,7 +153,7 @@ const Trace = memo(function Trace({ stroke }: { stroke: Stroke }) {
 
 const styles = StyleSheet.create({
   surface: {
-    width: '100%', aspectRatio: boardWidth / boardHeight, backgroundColor: color.paper,
+    width: '100%', aspectRatio: boardWidth / boardHeight, backgroundColor: sheet.paper,
     borderWidth: 1, borderColor: '#A5C2B5', borderRadius: 14, overflow: 'hidden',
   },
 });

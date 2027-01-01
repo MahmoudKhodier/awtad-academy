@@ -7,7 +7,7 @@ import { lessonClock, lessonEnd, lessonStart } from '../core/lessonTime'
 import { canonicalCode } from '../core/codes'
 import { dayLabel, normalize, plusDays, timeLabel, today } from '../core/time'
 import { Button, Choice, Field, NoticeBox, Row, Stack, Txt, c } from '../ui'
-import { accents, type Accent } from '../ui/palette'
+import { pick, accents, type Accent } from '../ui/palette'
 import { assessmentStarted, attendanceOptions, type Scope } from './workspace'
 export { hasDraftScores } from './workspace'
 import { digits, readRange, validDate, type RangeInput } from './validation'
@@ -79,7 +79,6 @@ export function attendanceNames(t: T): Record<Attendance, string> {
     excused: t('بعذر', 'Excused') }
 }
 
-export const lessonBlue = '#2358B6'
 
 /** Refresh a screen at Cairo lesson boundaries without a timer per row. */
 export function useTeacherClock() {
@@ -113,7 +112,7 @@ export function ExcuseNotice({ lessonId, studentId }: { lessonId: string; studen
     const pending = status === 'pending'
     const label = pending ? t('اعتذار قيد المراجعة', 'Excuse under review') : t('عذر معتمد', 'Approved excuse')
     const detail = label + ' · ' + names
-    return <Txt size={14} weight="medium" color={pending ? c.amber : lessonBlue}
+    return <Txt size={14} weight="medium" color={pending ? c.amber : c.lessonBlue}
       accessibilityLiveRegion="polite" accessibilityLabel={detail}>
       {studentId === undefined && lesson.studentIds.length > 1 ? detail : label}
     </Txt>

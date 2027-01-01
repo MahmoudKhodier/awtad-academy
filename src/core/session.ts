@@ -34,6 +34,8 @@ async function advanceDemo(base:Academy){
 }
 
 const langKey='awtad.lang'
+const themeKey='awtad.theme'
+export type Theme='light'|'dark'|'system'
 const prefKey='awtad.demo.role.v1'
 const childKey='awtad.demo.child'
 function lostAccess(error:unknown){
@@ -83,6 +85,7 @@ export function useSession(cancelReminders?:()=>Promise<void>){
    await Promise.all([clearPushDevice(api.push).catch(()=>{}),cancelReminders?.().catch(()=>{})])
  }
  const [lang,setLang]=useState<Lang>('ar')
+ const [theme,setTheme]=useState<Theme>('system')
  const t:T=(ar,en)=>lang==='ar'?ar:en
  const [ready,setReady]=useState(false)
  const [blocked,setBlocked]=useState(false)
@@ -175,9 +178,10 @@ export function useSession(cancelReminders?:()=>Promise<void>){
   let cancelled=false
   async function boot(){
     setBlocked(false);setReady(false);clear()
-    const language=await AsyncStorage.getItem(langKey).catch(()=>undefined)
+    const [language,look]=await Promise.all([langKey,themeKey].map(key=>AsyncStorage.getItem(key).catch(()=>undefined)))
     if(cancelled)return
     if(language==='en'||language==='ar')setLang(language)
+    if(look==='light'||look==='dark')setTheme(look)
     if(demo){
       const [saved,storedRole,studentId]=await Promise.all([loadLocal(),AsyncStorage.getItem(prefKey),AsyncStorage.getItem(childKey)])
       if(cancelled)return
@@ -410,6 +414,10 @@ export function useSession(cancelReminders?:()=>Promise<void>){
    setLang(next)
    void AsyncStorage.setItem(langKey,next).catch(()=>{})
  }
+ function appearance(next:Theme){
+   setTheme(next)
+   void AsyncStorage.setItem(themeKey,next).catch(()=>{})
+ }
  const student=doc.actor.role==='parent'?doc.data.students.find(s=>s.id===child):undefined
  const viewCurrent=()=>active.current&&!checking.current&&ref.current===doc&&selected.current===child
  // Capture the token once per view. An old permission prompt or upload cannot
@@ -486,5 +494,5 @@ export function useSession(cancelReminders?:()=>Promise<void>){
    const source=demo?await readLocalFile(fileKey):(await api.readMaterial(token.current,entryId,fileKey)).attachment
    if(viewCurrent()&&matchesFile(entry.fields,source))return source
  },undefined)
- return {openings:demo?undefined:api.openings,guardian,integration,accounts,checkActivation,activate,push,insights,lang,t,language,ready,blocked,accessCheck,viewCurrent,viewVersion,busy,readLibraryFile,clear,error,notice,toast,setError,collision,loadFresh,refresh,signIn,logout,selectStudent,save,register,requestEmail,...loginOptions,checkLoginOptions,loginDisconnected,beginGoogle,signInGoogle,student,demo,...doc,retry,receiptReply,replyOpened:()=>setReceiptReply(undefined)}
+ return {openings:demo?undefined:api.openings,guardian,integration,accounts,checkActivation,activate,push,insights,lang,t,language,theme,appearance,ready,blocked,accessCheck,viewCurrent,viewVersion,busy,readLibraryFile,clear,error,notice,toast,setError,collision,loadFresh,refresh,signIn,logout,selectStudent,save,register,requestEmail,...loginOptions,checkLoginOptions,loginDisconnected,beginGoogle,signInGoogle,student,demo,...doc,retry,receiptReply,replyOpened:()=>setReceiptReply(undefined)}
 }

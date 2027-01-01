@@ -6,7 +6,7 @@ import { workKeys } from '../core/assessment'
 import { normalize, uid } from '../core/time'
 import { Button, Card, Field, NoticeBox, Row, Section, Stack, Txt, c } from '../ui'
 import { attendanceChanges, attended, lessonWork } from './workspace'
-import { attendanceNames, AttendancePicker, Detail, ExcuseNotice, FamilyExcuses, grow, hasDraftScores, lessonBlue, lessonPhase, Line, List, matches, ReloadForm, studentFields, useTeacher, useTeacherClock } from './shared'
+import { attendanceNames, AttendancePicker, Detail, ExcuseNotice, FamilyExcuses, grow, hasDraftScores, lessonPhase, Line, List, matches, ReloadForm, studentFields, useTeacher, useTeacherClock } from './shared'
 import { useTeacherSave } from './useTeacherSave'
 
 export function TakeAttendance({ lesson }: { lesson: Lesson }) {
@@ -99,8 +99,8 @@ export function TakeAttendance({ lesson }: { lesson: Lesson }) {
           'The lesson or attendance changed. Check your marks before loading the latest version.')} />}
     <Stack gap={8}>
       <Row gap={7}>
-        <Users size={19} color={lessonBlue} />
-        <Txt weight="bold" accessibilityLiveRegion="polite" color={changed ? lessonBlue : c.forest}>
+        <Users size={19} color={c.lessonBlue} />
+        <Txt weight="bold" accessibilityLiveRegion="polite" color={changed ? c.lessonBlue : c.forest}>
           {t('تم التسجيل', 'Recorded') + ' · ' + (members.length - missing.length) + '/' + members.length +
             (changed ? t(' · لم يُحفظ بعد', ' · Unsaved') : '')}
         </Txt>
@@ -132,7 +132,7 @@ export function TakeAttendance({ lesson }: { lesson: Lesson }) {
           <Stack style={{ ...grow, flexBasis: 160 }} gap={2}>
             <Txt weight="medium">{name(s)}</Txt>
             {members.length > 1 && <Detail>{s.code}</Detail>}
-            {!existing?.published && <Txt size={14} weight="medium" color={marks.has(s.id) ? lessonBlue : c.amber}>
+            {!existing?.published && <Txt size={14} weight="medium" color={marks.has(s.id) ? c.lessonBlue : c.amber}>
               {marks.has(s.id) ? attendanceNames(t)[marks.get(s.id)!] : t('لم يُسجّل', 'Unmarked')}
             </Txt>}
             {scope.isHeld(lesson, s.id) && <Txt size={14} color={c.amber}>{t('الرابط موقوف للغياب. راجع الإدارة.', 'Online access paused. Check with the office.')}</Txt>}

@@ -3,9 +3,9 @@ import type {ScreenProps} from '../core/types'
 import {fullDate} from '../core/time'
 import {money} from '../finance/money'
 import {useSave} from '../office/common'
-import {Button, Row, Stack, Txt} from '../ui'
+import {c, Button, Row, Stack, Txt} from '../ui'
 import {canReadTuition, renewalChange, renewalWindow, type Plan} from './model'
-import {feeInk, MoveSettlement} from './Summary'
+import {MoveSettlement} from './Summary'
 import {termMoveImpact} from './settlement'
 
 export function RenewalControl({p,plan,day}:{p:ScreenProps;plan:Plan;day:string}) {
@@ -28,7 +28,7 @@ export function RenewalControl({p,plan,day}:{p:ScreenProps;plan:Plan;day:string}
       ()=>setReview(undefined))
   }
   return <Stack gap={9}>
-    <Txt weight="bold" color={feeInk} heading>{stop?t('هل تريد إيقاف التجديد؟','Stop auto-renewal?'):
+    <Txt weight="bold" color={c.fee} heading>{stop?t('هل تريد إيقاف التجديد؟','Stop auto-renewal?'):
       t('هل تريد إعادة التجديد التلقائي؟','Restore auto-renewal?')}</Txt>
     <Txt>{stop?t('تبقى المدة الحالية حتى ','The current term runs through ')+fullDate(plan.term.end,lang)+
       t('. لن نضيف اشتراكًا بقيمة ','. No new fee of ')+fee+t(' يوم ',' will be added on ')+due+

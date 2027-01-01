@@ -43,7 +43,7 @@ function QueueRow({title,detail,first,verb,open,icon:Icon,accent,status}:{
     <Row gap={stacked?6:16} wrap>
       <Row gap={8} style={{...flex,alignItems:'flex-start',flexBasis:stacked?'100%':196}}>
         <Stack style={{width:size,height:size,borderRadius:10,alignItems:'center',justifyContent:'center',backgroundColor:first?tone.solid:tone.soft}}>
-          <Icon size={first?21:18} color={first?c.white:tone.ink}/>
+          <Icon size={first?21:18} color={first?c.onSolid:tone.ink}/>
         </Stack>
         <Stack gap={1} style={{flex:1}}>
           {!!first && <Txt color={tone.ink} size={14} weight="bold">{first}</Txt>}
@@ -57,8 +57,8 @@ function QueueRow({title,detail,first,verb,open,icon:Icon,accent,status}:{
           alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:first?tone.solid:c.white,
           borderColor:first?tone.solid:c.line,borderWidth:1}}
         hoverStyle={{backgroundColor:first?tone.ink:tone.soft}}>
-        <Txt color={first?c.white:tone.solid} size={first?16:14} weight="bold">{verb}</Txt>
-        <Arrow color={first?c.white:tone.solid} size={17}/>
+        <Txt color={first?c.onSolid:tone.solid} size={first?16:14} weight="bold">{verb}</Txt>
+        <Arrow color={first?c.onSolid:tone.solid} size={17}/>
       </Touch>
     </Row>
   </Stack>

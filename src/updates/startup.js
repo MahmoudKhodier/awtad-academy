@@ -1,3 +1,9 @@
+// Use the saved appearance before the first paint. The app takes over later.
+try {
+  const look = localStorage.getItem('awtad.theme');
+  if (look === 'light' || look === 'dark') document.documentElement.style.colorScheme = look;
+} catch {}
+
 // The packager leaves the Metro entry inert. Start it once, preserving SRI,
 // only after deciding whether a newly activated worker can serve this opening.
 const entry = document.querySelector('script[type="application/x-awtad-entry"]');

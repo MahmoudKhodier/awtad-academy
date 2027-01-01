@@ -2,10 +2,10 @@ import React, { useState } from 'react'
 import { digits, fullDate, monthName, plusDays, shiftMonth, today } from '../core/time'
 import type { Entry } from '../core/types'
 import { Columns, DayInput, Filters, Hint, ListRow, Rows, Title, join, personName, staffName, useSave, type P } from '../office/common'
-import { Button, Card, Field, NoticeBox, Row, Stack, Txt } from '../ui'
+import { c, Button, Card, Field, NoticeBox, Row, Stack, Txt } from '../ui'
 import { canEditLog, loggedTime, newLog, type MinutesDraft } from './minutes'
 import { teachingTime } from './model'
-import { Export, Summary, tint } from './shared'
+import { Export, Summary } from './shared'
 
 export type Editing = {old?:Entry;staffId:string;date:string}
 
@@ -116,7 +116,7 @@ export function MinutesEditor({p,editing,close}:{p:P;editing:Editing;close:(date
       <Field label={t('دقائق إضافية','Overtime minutes')} keyboardType="numeric" maxLength={4}
         value={draft.overtime} onChangeText={v => update({overtime:digits(v)})}/>
     </Columns>
-    <Stack gap={2} style={{backgroundColor:tint,borderRadius:12,padding:12}}>
+    <Stack gap={2} style={{backgroundColor:c.indigoSoft,borderRadius:12,padding:12}}>
       <Txt weight="bold">{join(t('إجمالي الدقائق','Total minutes'),Number.isSafeInteger(sum) && sum >= 0 ? sum : '—')}</Txt>
       <Hint>{t('اكتب الإضافي مرة واحدة خارج الدقائق العادية.', 'Exclude overtime from regular minutes.')}</Hint>
     </Stack>

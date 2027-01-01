@@ -10,6 +10,7 @@ import {seasonDescription} from '../office/season'
 import * as Clipboard from 'expo-clipboard'
 import {BookOpen,CalendarClock,CalendarDays,CalendarOff,ChevronLeft,ChevronRight,ClipboardCopy,Clock3,ExternalLink,FileText,MapPin,MessageCircle,Presentation,Video} from 'lucide-react-native'
 import {Button,Card,Choice,Empty,Line,NoticeBox,Row,Section,Split,Stack,Tag,Tile,Touch,Txt,c,useLayout} from '../ui'
+import {pick} from '../ui/palette'
 import {lessonEnd,lessonEnded,lessonStarted} from '../core/lessonTime'
 import {fullDate,plusDays,timeLabel,weekday} from '../core/time'
 import type {Lesson,T} from '../core/types'
@@ -92,7 +93,7 @@ export function Schedule(p:FamilyProps){
      <Touch accessibilityLabel={(l.activity==='football'?t('تمرين · ','Training · '):'')+dateLabel+' · '+timeLabel(l.time,lang)+' · '+label} onPress={()=>go('lesson',{id:l.id})}
       accessibilityHint={l.activity==='football'?t('فتح تفاصيل التمرين','Open training details'):t('فتح تفاصيل الحلقة','Open lesson details')}
       style={{flexDirection:dir,gap:compact?10:14,alignItems:'center',minHeight:90,paddingVertical:12,borderRadius:12}} hoverStyle={{backgroundColor:c.pale}}>
-      <Stack gap={1} style={{alignItems:'center',backgroundColor:isToday?'#E1EDFF':c.pale,
+      <Stack gap={1} style={{alignItems:'center',backgroundColor:isToday?pick('#E1EDFF','#1D3555'):c.pale,
        [ar?'borderRightWidth':'borderLeftWidth']:isToday?3:0,borderColor:c.primary,minWidth:compact?75:94,maxWidth:'43%',paddingHorizontal:compact?6:13,paddingVertical:9,borderRadius:14}}>
        <Txt color={c.forest} weight="bold" size={compact?16:18} align="center">{timeLabel(l.time,lang)}</Txt>
        <Txt size={13} color={c.muted} align="center">{l.duration+t(' دقيقة',' min')}</Txt>

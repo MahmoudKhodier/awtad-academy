@@ -157,8 +157,8 @@ export function Apply({p, activity}: StepProps) {
         marginHorizontal:compact ? -16 : -22, marginTop:compact ? -16 : -22,
         paddingHorizontal:compact ? 16 : 22, paddingVertical:compact ? 13 : 16}}>
         <Stack gap={3} style={{flex:1}}>
-          <Txt color={tone.tint} weight="medium" size={14}>{programName(t, activity) + ' · ' + intentName(t, intent, activity)}</Txt>
-          <Txt heading accessibilityLiveRegion="polite" color={c.white} size={compact ? 19 : 23} weight="bold">{stageTitle(t,stage)}</Txt>
+          <Txt color={tone.onHero} weight="medium" size={14}>{programName(t, activity) + ' · ' + intentName(t, intent, activity)}</Txt>
+          <Txt heading accessibilityLiveRegion="polite" color={c.onNav} size={compact ? 19 : 23} weight="bold">{stageTitle(t,stage)}</Txt>
         </Stack>
         {width >= 600 && fontScale <= 1.4 && <Illustration activity={activity} small width={105}/>}
       </Row>

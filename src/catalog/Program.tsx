@@ -1,6 +1,7 @@
 import React, { useState, useSyncExternalStore } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, CheckCircle2, MapPin, MessageCircle, UserRound, Wallet, type LucideIcon } from 'lucide-react-native'
 import { Button, Card, Choice, Line, NoticeBox, Row, Section, Split, Stack, Txt, c, useLayout } from '../ui'
+import { pick } from '../ui/palette'
 import type { Activity } from '../core/types'
 import { stageTitle } from './application'
 import { currentDraft, draftKey, latestReference, programSelection, receivedRequest, subscribe } from './drafts'
@@ -54,7 +55,7 @@ function Start({p, activity, branch, intent, choose}: {
     {draft && activity === 'onsite' && draft.form.branch !== branch && <Txt size={14} color={c.amber}>
       {t('المسودة لفرع ', 'Draft branch · ') + branchName(t, draft.form.branch) + t('، ويمكن تغييره في الطلب.', '. You can change it in the form.')}
     </Txt>}
-    {(activity==='online'||activity==='football') && <Txt size={14} weight="medium" color={activityColors[activity].hero}>
+    {(activity==='online'||activity==='football') && <Txt size={14} weight="medium" color={activityColors[activity].ink}>
       {activity==='online'
         ? t('اسأل الإدارة عن السن المناسب والمواعيد المتاحة قبل التقديم.', 'Check age eligibility and availability with the office before applying.')
         : t('تأكّد من السن وساعة بداية التمرين مع الأكاديمية.', 'Ask the academy to confirm eligible ages and training times.')}
@@ -67,7 +68,7 @@ function Start({p, activity, branch, intent, choose}: {
     </Txt>}
     {previous && <Button variant="soft" icon={CheckCircle2} label={t('عرض مرجع الطلب السابق', 'View previous request reference')}
       onPress={() => go('registered',{activity, id:previous})}/>}
-    {draft && !draft.pending && <Txt color={activityColors[activity].hero} weight="medium" size={15}>
+    {draft && !draft.pending && <Txt color={activityColors[activity].ink} weight="medium" size={15}>
       {stageTitle(t,draft.stage ?? 'student')}
     </Txt>}
     <Button accent={activityActions[activity]} disabled={!!draft?.pending}
@@ -126,12 +127,12 @@ export function Program({p, activity}: {p: CatalogProps; activity: Activity}) {
     <Card gap={5} style={{backgroundColor:tone.hero, borderColor:tone.hero, paddingVertical:compact ? 12 : 16}}>
       <Row gap={compact ? 5 : 16}>
         <Stack gap={6} style={{flex: 1}}>
-          <Txt weight="bold" heading color={c.white} size={compact ? 22 : 29}>{title}</Txt>
-          {!small && <Txt color={tone.tint} size={17} style={{maxWidth:610, alignSelf:ar ? 'flex-end' : 'flex-start'}}>{info.lead}</Txt>}
+          <Txt weight="bold" heading color={c.onNav} size={compact ? 22 : 29}>{title}</Txt>
+          {!small && <Txt color={tone.onHero} size={17} style={{maxWidth:610, alignSelf:ar ? 'flex-end' : 'flex-start'}}>{info.lead}</Txt>}
         </Stack>
         {(!compact || fontScale <= 1.35) && <Illustration activity={activity} small={small} width={width < 360 ? 78 : small ? 102 : 170}/>}
       </Row>
-      {small && <Txt color={tone.tint} size={15}>{activity === 'onsite'
+      {small && <Txt color={tone.onHero} size={15}>{activity === 'onsite'
         ? t('خطة للطالب بعد تقييم القراءة والحفظ والتجويد.', 'A personal plan after a reading, memorisation and tajweed assessment.')
         : info.lead}</Txt>}
     </Card>
@@ -148,7 +149,7 @@ export function Program({p, activity}: {p: CatalogProps; activity: Activity}) {
           {!compactSchedule && <Section title={t('المواعيد والاشتراك', 'Schedule and fees')}/>}
           <Stack gap={9} testID="catalog-facts">
             {details.map(([Icon, text], index) => {
-              const ink = Icon===Wallet ? accents.money : Icon===CalendarDays ? accents.dates : {ink:tone.hero,pale:tone.tint}
+              const ink = Icon===Wallet ? accents.money : Icon===CalendarDays ? accents.dates : {ink:tone.ink,pale:tone.tint}
               return <Row key={index} gap={9} style={{alignItems:'flex-start'}}>
                 <Stack style={{width:32,height:32,alignItems:'center',justifyContent:'center',backgroundColor:ink.pale,borderRadius:10}}>
                   <Icon size={18} color={ink.ink}/>
@@ -210,7 +211,7 @@ export function Registered({p, activity}: {p: CatalogProps; activity: Activity})
         <SymbolBox icon={CheckCircle2}/>
         <Txt size={21} weight="bold" heading>{demo ? t('حُفظ الطلب على جهازك', 'Saved on this device') : t('استلمنا طلبك', 'Request received')}</Txt>
       </Row>
-      <Txt weight="medium" color={activityColors[activity].hero}>{programName(t, activity)}</Txt>
+      <Txt weight="medium" color={activityColors[activity].ink}>{programName(t, activity)}</Txt>
       <RequestReference key={accepted.id} reference={accepted.id} t={t}/>
       <Txt>{demo ? t('لم يُرسل طلب أو تُحجز حصة أو يُدفع مبلغ. للمتابعة على هذا الجهاز، انسخ المرجع واختر «الإداري»، ثم ابحث به في «طلبات الالتحاق».',
         'No request was sent, place booked or payment made. Copy the reference, choose Coordinator, then search for it in Registrations on this device.')

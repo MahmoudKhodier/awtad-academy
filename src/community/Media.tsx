@@ -151,7 +151,7 @@ export function MediaEditor({ media, change, setBusy }: {
     setBusy(false)
     setPhase('idle')
   }
-  return <Stack gap={8} style={divider}>
+  return <Stack gap={8} style={divider()}>
     {media.clip || media.image ? <>
       <DraftPreview media={media} />
       <Button compact variant="text" icon={Trash2} label={media.clip ? t('حذف التسجيل', 'Discard recording') : t('إزالة الصورة', 'Remove image')} onPress={discard} />

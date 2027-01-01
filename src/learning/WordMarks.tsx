@@ -7,11 +7,12 @@ import { collectMarks, markAyah, markWord, spokenWords, type AyahMarks } from '.
 import { Action, color, Label, Line, Row, Sheet, SmallTitle, useUI, Verse } from './ui';
 import type { LearningMark, MarkStatus, Notebook } from './types';
 import type { Edit } from './useDocument';
+import { themed, pick } from '../ui/palette';
 
-const paint = {
-  practice: { backgroundColor: '#FDE6DA', color: '#8B3521' },
-  mastered: { backgroundColor: '#DFF3E8', color: '#0E5944' },
-};
+const paint = themed(() => ({
+  practice: { backgroundColor: pick('#FDE6DA','#4B2A1E'), color: pick('#8B3521','#FFB49C') },
+  mastered: { backgroundColor: pick('#DFF3E8','#17392E'), color: pick('#0E5944','#8FE3C4') },
+}));
 
 export function ColoredText({ ayah, marks, inPassage }: { ayah: Ayah; marks?: AyahMarks; inPassage?: boolean }) {
   if (!marks) return <>{ayah.text}</>;
@@ -126,11 +127,11 @@ export function MarkSheet({ ayah, book, edit, teacher, onClose }: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   dot: { width: 13, height: 13, borderWidth: 1, borderRadius: 4 },
   words: { flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingVertical: 4 },
   token: {
     minWidth: 44, minHeight: 50, paddingHorizontal: 9, alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderRadius: 10, borderColor: color.line, backgroundColor: color.paper,
   },
-});
+}));

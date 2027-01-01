@@ -6,6 +6,7 @@ import {useJourney,rootFor,label,roleLabels} from '../core/navigation'
 import type {Session} from '../core/session'
 import type {LearningTab} from '../learning'
 import {ActivityAccent,accents,toneFor,Button,Row,Stack,Touch,Txt,c,useLayout} from '../ui'
+import {pick} from '../ui/palette'
 import {Brand} from '../ui/Art'
 import {albumRoute} from '../community/training'
 import {pendingAcknowledgements} from '../community/model'
@@ -58,7 +59,7 @@ function Side({p,s,locked,signOut}:FrameProps){
      style={{flexDirection:dir,alignItems:'center',gap:10,paddingHorizontal:6,borderTopWidth:1,borderTopColor:'#3D4F6C',paddingTop:18}}>
       {student?<Avatar student={student} demo={demo} size={40}/>:<UsersRound size={28} color="#F3D695"/>}
       <Stack gap={0} style={{flex:1}}>
-       <Txt color={c.white} size={15} weight="bold">{user}</Txt>
+       <Txt color={c.onNav} size={15} weight="bold">{user}</Txt>
        {actor.role!=='visitor'&&<Txt color="#C3D5F2" size={12}>{' '+roleName}</Txt>}
       </Stack><Arrow color="#C3D5F2" size={18}/>
     </Touch>
@@ -71,7 +72,7 @@ function Bottom({p}:FrameProps){
  const {actor,route,t,go}=p
  const {dir,width,ar}=useLayout()
  const items=nav[actor.role],active=highlighted(route.name,items)
- return <View style={{flexDirection:dir,paddingTop:4,paddingBottom:4,paddingHorizontal:3,borderTopWidth:1,borderTopColor:'#C7D1DE',backgroundColor:c.white,justifyContent:'center'}}
+ return <View style={{flexDirection:dir,paddingTop:4,paddingBottom:4,paddingHorizontal:3,borderTopWidth:1,borderTopColor:pick('#C7D1DE','#33445A'),backgroundColor:c.white,justifyContent:'center'}}
   accessibilityLabel={t('التنقل الرئيسي','Main navigation')} {...(web?{role:'navigation' as const}:{})}>
   {items.map(item=>{
     const Icon=icons[item],selected=item===active,tone=accents[toneFor(item)]
@@ -81,7 +82,7 @@ function Bottom({p}:FrameProps){
      hoverStyle={{backgroundColor:c.pale}}>
      <View style={{backgroundColor:selected?tone.solid:'transparent',borderRadius:12,width:49,height:30,alignItems:'center',justifyContent:'center',
        transform:ar&&item==='login'?[{scaleX:-1}]:undefined}}>
-      <Icon size={22} color={selected?c.white:tone.solid} strokeWidth={selected?2.4:2}/>
+      <Icon size={22} color={selected?c.onSolid:tone.solid} strokeWidth={selected?2.4:2}/>
      </View>
      <Txt color={selected?tone.ink:c.ink} weight={selected?'bold':'medium'} size={width<365?12:13} align="center">{tabLabel(t,item)}</Txt>
     </Touch>
@@ -118,7 +119,7 @@ function Top({p,s,signOut,backVisible,locked}:FrameProps){
    </Row>}
    {!desktop&&main&&<View style={{flex:1}}/>}
    {!locked&&demo&&(main||wide)&&<Touch testID="demo-roles" onPress={()=>go('login')} accessibilityLabel={t(wide?'حساب تجريبي · تبديل':'تجربة · تغيير الحساب التجريبي','Switch demo account')}
-    style={{flexDirection:dir,alignItems:'center',justifyContent:'center',borderRadius:13,gap:7,paddingHorizontal:wide?12:7,minHeight:44,minWidth:44,backgroundColor:c.cream,flexShrink:wide?1:0}} hoverStyle={{backgroundColor:'#FFE9BC'}}>
+    style={{flexDirection:dir,alignItems:'center',justifyContent:'center',borderRadius:13,gap:7,paddingHorizontal:wide?12:7,minHeight:44,minWidth:44,backgroundColor:c.cream,flexShrink:wide?1:0}} hoverStyle={{backgroundColor:pick('#FFE9BC','#4A3B1C')}}>
     {wide&&<UsersRound size={18} color={c.amber}/>}
     <Txt weight="medium" color={c.amber} size={wide?14:13} align="center">{wide?t('حساب تجريبي · تبديل','Switch demo account'):t('تجربة','Demo')}</Txt>
    </Touch>}
@@ -132,7 +133,7 @@ function Top({p,s,signOut,backVisible,locked}:FrameProps){
     <Bell size={21} color={accents.messages.solid}/>
     {captions&&<Txt size={12} weight="medium" color={accents.messages.ink}>{t('تنبيهات','Alerts')}</Txt>}
     {unread>0&&<View style={{position:'absolute',top:captions?-5:0,right:0,borderRadius:10,backgroundColor:c.danger,height:18,minWidth:18,alignItems:'center',justifyContent:'center'}}>
-      <Txt color={c.white} weight="bold" align="center" size={12} style={{lineHeight:18}}>{' '+(unread>9?'9+':unread)}</Txt>
+      <Txt color={c.onSolid} weight="bold" align="center" size={12} style={{lineHeight:18}}>{' '+(unread>9?'9+':unread)}</Txt>
     </View>}
    </Touch>}
    {!locked&&!desktop&&main&&actor.role==='visitor'&&<Touch testID="visitor-settings" accessibilityLabel={t('الإعدادات','Settings')} onPress={()=>go('settings')}
@@ -254,7 +255,7 @@ export function Frame({session:s}:{session:Session}){
     {!!notice&&<View pointerEvents="none" style={{position:'absolute',bottom:13,left:14,right:14,alignItems:'center'}}>
       <Row style={{maxWidth:600,backgroundColor:c.nav,borderRadius:17,paddingHorizontal:17,paddingVertical:12}}>
        <CheckCircle2 color="#CBF3D7" size={20}/>
-       <Txt color={c.white} size={15} accessibilityLiveRegion="polite">{notice}</Txt>
+       <Txt color={c.onNav} size={15} accessibilityLiveRegion="polite">{notice}</Txt>
       </Row>
     </View>}
    </View>

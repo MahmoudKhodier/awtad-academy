@@ -4,7 +4,7 @@ import {
   Bookmark, BookmarkCheck, BookOpenCheck, Check, ChevronLeft, ChevronRight,
   ChevronsUpDown, EyeOff, Focus, GraduationCap, Highlighter, LibraryBig, ListChecks, Maximize2, RotateCcw, Settings2, Type,
 } from 'lucide-react-native';
-import { accents } from '../ui/palette';
+import { themed, pick, accents } from '../ui/palette';
 import { getAyahByKey, reciters, type Ayah } from '../../packages/quran';
 import { Action, Card, color, Label, Line, Row, Sheet, SmallTitle, useUI, Verse, webPressed } from './ui';
 import {
@@ -558,7 +558,7 @@ function QuranPage({ visible, current, size, single, onSelect, byKey, titleAbove
                   {'﴿' + numberText(a.ayah, 'ar') + '﴾'}
                 </Text>{!single && mastered.has(a.key) && (
                   <View aria-hidden testID={'learn-mastered-' + a.key} style={styles.masteryCheck}>
-                    <Check size={16} strokeWidth={3} color="#0E5944" />
+                    <Check size={16} strokeWidth={3} color={pick('#0E5944','#8FE3C4')} />
                   </View>
                 )}{' '}
               </Text>
@@ -570,26 +570,26 @@ function QuranPage({ visible, current, size, single, onSelect, byKey, titleAbove
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   paper: {
     paddingVertical: 21, borderRadius: 20, gap: 12, minWidth: 0,
-    borderWidth: 1, borderColor: '#DFD6BC', backgroundColor: color.paper,
+    borderWidth: 1, borderColor: pick('#DFD6BC','#4A4230'), backgroundColor: color.paper,
   },
   reciter: {
     minWidth: 0, minHeight: 44, paddingVertical: 4, paddingHorizontal: 4, justifyContent: 'center',
-    borderWidth: 1.5, borderRadius: 13, borderColor: '#C7C8EF', backgroundColor: '#F5F5FF',
+    borderWidth: 1.5, borderRadius: 13, borderColor: pick('#C7C8EF','#4B4C7E'), backgroundColor: pick('#F5F5FF','#20223D'),
   },
   smallPaper: { paddingHorizontal: 12, paddingVertical: 12, gap: 4 },
   paperAction: { flexDirection: 'column', gap: 1, paddingHorizontal: 4, paddingVertical: 4, minWidth: 44 },
   currentTag: {
-    borderRadius: 12, borderWidth: 1, borderColor: '#C28D38', paddingHorizontal: 5, backgroundColor: '#FFF1C9',
+    borderRadius: 12, borderWidth: 1, borderColor: pick('#C28D38','#C9984A'), paddingHorizontal: 5, backgroundColor: pick('#FFF1C9','#4A3814'),
   },
   // Keep the marker in the same RTL text run as its ayah, including its diacritics.
   // Keep the badge out of the passage text, including when copying a verse.
   masteryCheck: { width: 19, height: 16, alignItems: 'flex-start', flexDirection: 'row' },
   currentNumber: {
-    color: '#704309', backgroundColor: '#FFF1C9',
-    ...Platform.select({ web: { borderRadius: 12, borderWidth: 1, borderColor: '#C28D38' } }),
+    color: pick('#704309','#FFDF9E'), backgroundColor: pick('#FFF1C9','#4A3814'),
+    ...Platform.select({ web: { borderRadius: 12, borderWidth: 1, borderColor: pick('#C28D38','#C9984A') } }),
   },
   tools: { padding: 15, gap: 12 },
-});
+}));

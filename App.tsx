@@ -9,7 +9,8 @@ import {IBMPlexSansArabic_700Bold} from '@expo-google-fonts/ibm-plex-sans-arabic
 import {NotoNaskhArabic_400Regular} from '@expo-google-fonts/noto-naskh-arabic/400Regular'
 import {useSession} from './src/core/session'
 import {Frame} from './src/shell/Frame'
-import {Button,Language,NoticeBox,Stack,Txt,c} from './src/ui'
+import {useAppearance} from './src/ui/scheme'
+import {Appearance,Button,Language,NoticeBox,Stack,Txt,c} from './src/ui'
 import {useAppUpdates} from './src/updates'
 import {cancelLessonReminders,useLessonReminders} from './src/reminders'
 import type {T} from './src/core/types'
@@ -44,15 +45,16 @@ function Academy(){
  useAppUpdates()
  const s=useSession(cancelLessonReminders)
  const {lang,t}=s
+ const scheme=useAppearance(s.theme)
  useLessonReminders(s)
  const [fonts,failed]=useFonts({Awtad:IBMPlexSansArabic_400Regular,AwtadMedium:IBMPlexSansArabic_500Medium,AwtadBold:IBMPlexSansArabic_700Bold,AwtadQuran:NotoNaskhArabic_400Regular})
  const loading=!s.ready||!fonts&&!failed
- return <Language.Provider value={lang}>
+ return <Appearance.Provider value={scheme}><Language.Provider value={lang}>
   <SafeAreaView style={[{flex:1,backgroundColor:loading?c.nav:c.white},Platform.OS!=='web'?{direction:'ltr'}:null]}>
-   <StatusBar style={loading?'light':'dark'}/>
+   <StatusBar style={loading||scheme==='dark'?'light':'dark'}/>
    {loading?<View style={{flex:1,alignItems:'center',justifyContent:'center',padding:28,gap:19}}>
     <Image source={require('./assets/icon.png')} resizeMode="contain" style={{width:105,height:105}}/>
-    <Text style={{fontFamily:fonts?'AwtadBold':undefined,color:c.white,fontSize:26,textAlign:'center'}}>{t('أكاديمية أوتاد','Awtad Academy')}</Text>
+    <Text style={{fontFamily:fonts?'AwtadBold':undefined,color:c.onNav,fontSize:26,textAlign:'center'}}>{t('أكاديمية أوتاد','Awtad Academy')}</Text>
     {s.blocked?<Stack style={{maxWidth:490}}>
      <NoticeBox tone="error" text={s.demo?t('تعذّر فتح البيانات المحفوظة. اسمح بالتخزين وتأكد من وجود مساحة كافية.','Check device storage space and allow site storage, then retry.'):t('تعذّر الاتصال بالأكاديمية. افحص الإنترنت وأعد المحاولة.','The academy is unreachable. Check your connection and retry.')}/>
      <Button label={t('إعادة المحاولة','Retry')} onPress={s.retry} variant="soft"/>
@@ -66,7 +68,7 @@ function Academy(){
      </React.Suspense>
    </ScreenBoundary>}
   </SafeAreaView>
- </Language.Provider>
+ </Language.Provider></Appearance.Provider>
 }
 export default function App(){
  return <SafeAreaProvider initialMetrics={initialWindowMetrics}><Academy/></SafeAreaProvider>

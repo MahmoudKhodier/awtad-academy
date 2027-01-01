@@ -4,7 +4,7 @@ import {
   AlignJustify, Check, ChevronDown, ChevronUp, Eraser, Grid3X3, Highlighter, Pencil, Plus, Square, Type,
 } from 'lucide-react-native';
 import { Action, color, Label, Row, useUI, webPressed } from './ui';
-import { accents } from '../ui/palette';
+import { themed, pick, accents } from '../ui/palette';
 import {
   inks, markers, palette, papers, widths, type Ink, type Paper, type Tool, type Width,
 } from './ink';
@@ -84,10 +84,10 @@ export function Palette({ value, marker, onChange }: {
         return (
           <BoardButton key={id} label={names[id]} selected={selected} selectOnArrow columns={split ? 4 : undefined}
             onPress={() => onChange(id)} style={[styles.sample, split && styles.split]}>
-            <View style={[styles.ring, { borderColor: selected ? inks[id] : 'transparent' }]}>
+            <View style={[styles.ring, { borderColor: selected ? pick(inks[id],'#E8EDF5') : 'transparent' }]}>
               <View style={[styles.swatch, { backgroundColor: paint }]}>
                 {selected && <Check size={15} strokeWidth={3.2}
-                  color={marker && id !== 'black' ? '#112D26' : color.white} />}
+                  color={marker && id !== 'black' ? '#112D26' : '#FFFFFF'} />}
               </View>
             </View>
           </BoardButton>
@@ -122,7 +122,7 @@ export function BoardTools({ settings, set, available, onAddText }: {
           ['eraser', t('ممحاة', 'Eraser'), Eraser],
         ] as const).map(([id, name, Icon]) => {
           const selected = tool === id;
-          const ink = selected ? color.white : accents.board.ink;
+          const ink = selected ? color.onSolid : accents.board.ink;
           return (
             <BoardButton key={id} label={name} selected={selected} selectOnArrow
               hint={id === 'highlighter' ? t('قلم تظليل شفاف', 'Translucent freehand highlighter') : undefined}
@@ -208,10 +208,10 @@ export function PaperPicker({ paper, onChange, available }: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => StyleSheet.create({
   button: { minWidth: target, minHeight: target, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
-  focus: { outlineWidth: 3, outlineColor: '#A64D00', outlineStyle: 'solid', outlineOffset: 0, zIndex: 1 },
-  bar: { backgroundColor: '#EFF5FA', borderRadius: 15, padding: 4, alignItems: 'stretch' },
+  focus: { outlineWidth: 3, outlineColor: pick('#A64D00','#FFB45C'), outlineStyle: 'solid', outlineOffset: 0, zIndex: 1 },
+  bar: { backgroundColor: pick('#EFF5FA','#1C2B3A'), borderRadius: 15, padding: 4, alignItems: 'stretch' },
   tool: { flex: 1, paddingVertical: 2 },
   disclosure: { borderWidth: 2, borderColor: 'transparent', paddingVertical: 0, backgroundColor: color.white },
   active: { backgroundColor: accents.board.solid },
@@ -220,8 +220,8 @@ const styles = StyleSheet.create({
   split: { flexBasis: '25%', flexGrow: 0 },
   pressed: { opacity: 0.72 },
   ring: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  swatch: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  width: { width: '100%', height: 36, backgroundColor: '#EFF5FA', alignItems: 'center', justifyContent: 'center',
+  swatch: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: pick('transparent','#8496AA'), alignItems: 'center', justifyContent: 'center' },
+  width: { width: '100%', height: 36, backgroundColor: pick('#EFF5FA','#1C2B3A'), alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: 'transparent', borderRadius: 10 },
   selected: { borderWidth: 2, borderColor: accents.board.solid, backgroundColor: accents.board.soft },
-});
+}));

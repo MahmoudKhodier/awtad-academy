@@ -17,7 +17,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#0D3B34"
     },
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "org.awtad.academy",
       "supportsTablet": true,

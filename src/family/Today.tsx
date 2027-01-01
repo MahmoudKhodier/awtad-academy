@@ -5,7 +5,7 @@ import React from 'react'
 import {Platform,View} from 'react-native'
 import {ArrowLeft,ArrowRight,BookOpen,CalendarClock,CalendarDays,Camera,Check,ChevronLeft,ChevronRight,ChevronDown,Clock3,Files,FileText,Gamepad2,Headphones,MapPin,MessageCircle,NotebookPen,Video} from 'lucide-react-native'
 import {Button,Card,Empty,Line,Row,Section,Split,Stack,Tag,Tile,Touch,Txt,c,useLayout} from '../ui'
-import {accents} from '../ui/palette'
+import {pick,accents} from '../ui/palette'
 import {FamilyShortcuts} from './FamilyShortcuts'
 import {LessonArt,Lantern} from '../ui/Art'
 import {Illustration} from '../catalog/Illustration'
@@ -96,8 +96,8 @@ export function LessonHero({p,lesson,info=studentInfo(p)}:{p:FamilyProps;lesson:
    </Row>
    <Stack gap={tiny?0:1}>
     <Row wrap gap={wide?12:6} style={{columnGap:wide?12:6,rowGap:0}}>
-     {!todayLabel&&<Txt color={c.white} weight="bold" size={wide?32:tiny?19:ar?24:21} heading>{mainTime}</Txt>}
-     <Txt color={c.white} weight="bold" size={wide?32:tiny?19:ar?24:21} heading>{time}</Txt>
+     {!todayLabel&&<Txt color={c.onNav} weight="bold" size={wide?32:tiny?19:ar?24:21} heading>{mainTime}</Txt>}
+     <Txt color={c.onNav} weight="bold" size={wide?32:tiny?19:ar?24:21} heading>{time}</Txt>
      <Txt color="#DBE8FF" size={wide?15:tiny?12:13}>{t('بتوقيت القاهرة','Cairo time')}</Txt>
     </Row>
     <View style={wide?{flexDirection:dir,flexWrap:'wrap',alignItems:'center',columnGap:9}:{gap:1}}>
@@ -107,7 +107,7 @@ export function LessonHero({p,lesson,info=studentInfo(p)}:{p:FamilyProps;lesson:
    </Stack>
    <Row style={{flexDirection:dir}}>
     <Touch accessibilityLabel={join?action:details} accessibilityHint={join?details:undefined} onPress={()=>go('lesson',{id:lesson.id})}
-     style={{backgroundColor:held?c.white:'#FFD16F',minHeight:tiny?44:46,flexDirection:dir,borderRadius:14,paddingHorizontal:wide?21:tiny?10:12,paddingVertical:8,alignItems:'center',justifyContent:'center',gap:7,flexShrink:1}} hoverStyle={{backgroundColor:'#FFD180'}}>
+     style={{backgroundColor:held?c.onNav:'#FFD16F',minHeight:tiny?44:46,flexDirection:dir,borderRadius:14,paddingHorizontal:wide?21:tiny?10:12,paddingVertical:8,alignItems:'center',justifyContent:'center',gap:7,flexShrink:1}} hoverStyle={{backgroundColor:'#FFD180'}}>
      <Mark color={c.nav} size={tiny?17:19}/><Txt weight="bold" color={c.nav} align="center" size={wide?16:14}>{action}</Txt>
      {wide&&React.createElement(arrow,{size:19,color:c.nav})}
     </Touch>
@@ -154,9 +154,9 @@ export function WeekProgress({p,rows}:{p:FamilyProps;rows:PlanItem[]}){
    <Txt color={accents.plan.ink} size={14} weight="bold">{t('أنجزت '+done+' من '+rows.length,done+' of '+rows.length+' complete')}</Txt>
   </Row>
   <View style={{flexDirection:dir,gap:5}} accessibilityRole="progressbar" accessibilityLabel={t('أوراد مكتملة','Completed tasks')} accessibilityValue={{min:0,max:rows.length,now:done}}>
-   {rows.length>14?<View style={{flex:1,flexDirection:dir,backgroundColor:'#DFE5EA',borderRadius:7}}>
+   {rows.length>14?<View style={{flex:1,flexDirection:dir,backgroundColor:pick('#DFE5EA','#34465A'),borderRadius:7}}>
     <View style={{height:7,borderRadius:7,width:`${done*100/rows.length}%`,backgroundColor:accents.plan.solid}}/>
-   </View>:rows.map((row,n)=><View key={row.id} style={{height:7,borderRadius:7,flex:1,backgroundColor:n<done?accents.plan.solid:'#DFE5EA'}}/>)}
+   </View>:rows.map((row,n)=><View key={row.id} style={{height:7,borderRadius:7,flex:1,backgroundColor:n<done?accents.plan.solid:pick('#DFE5EA','#34465A')}}/>)}
   </View>
  </Stack>
 }
@@ -207,7 +207,7 @@ export function Today(p:FamilyProps){
       {finishedToday&&<Row gap={5}><Check size={17} color={c.success}/>
        <Txt size={14} weight="medium" color={c.success}>{t('أتممت ورد اليوم. أحسنت!','Today’s reading is complete. Well done!')}</Txt>
       </Row>}
-      {reading?<Row gap={compact?11:16} style={compact?{paddingBottom:short?0:2}:{backgroundColor:'#F0F9F6',paddingVertical:11,paddingHorizontal:16,borderRadius:17}}>
+      {reading?<Row gap={compact?11:16} style={compact?{paddingBottom:short?0:2}:{backgroundColor:pick('#F0F9F6','#16302E'),paddingVertical:11,paddingHorizontal:16,borderRadius:17}}>
        <Lantern size={short?47:compact?54:72}/>
        <Stack gap={1} style={{flex:1}}>
         <Row gap={7} wrap>
