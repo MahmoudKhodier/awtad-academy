@@ -40,9 +40,14 @@ function Reading({ p, item, date, primary, children }: {
     } catch { setFailed(true) }
     finally { saving.current = false }
   }
+  // Keep every action of the current reading on one line. On a phone the icon
+  // sits above its label, unless enlarged text needs the room.
+  const line = primary && !stack
+  const cell = line && width / Math.max(1, fontScale) < 480
+    ? { flexDirection: 'column', flexGrow: 1, gap: 2, paddingHorizontal: 4 } as const : undefined
   const completion=<Button compact accent="plan" variant={done ? 'text' : 'outline'} icon={done ? Undo2 : Circle}
         label={toggle} onPress={change} disabled={p.busy}
-        style={primary ? {alignSelf: ar ? 'flex-end' : 'flex-start'} : !stack && { maxWidth: '46%', paddingHorizontal: 7 }}
+        style={primary ? cell : !stack && { maxWidth: '46%', paddingHorizontal: 7 }}
         accessibilityLabel={(done ? t('تراجع عن الإتمام', 'Undo completion') : toggle) + ' · ' + context} />
   return <Stack gap={6} style={primary ? {
     backgroundColor: '#ECF7FA', borderRadius: 14, marginVertical: 6, marginHorizontal: -6,
@@ -66,16 +71,16 @@ function Reading({ p, item, date, primary, children }: {
     </Row>
     {failed && <NoticeBox tone="error" text={t('لم يتغيّر سجل الإنجاز. حاول مرة أخرى.', 'Progress was not updated. Try again.')} />}
     {!!item.note?.trim() && <Txt natural size={15}>{item.note}</Txt>}
-    <Row wrap gap={6}>
+    <Row wrap={!line} gap={6} style={cell && { alignItems: 'stretch' }}>
       {listening && <Button compact testID={'listen-plan-' + item.id} accent="listen" variant={primary ? 'primary' : 'soft'} icon={Headphones} label={listen}
-        style={width / Math.max(1,fontScale) < 375 ? { flexBasis: '100%' } : undefined}
+        style={cell ?? (!line && width / Math.max(1,fontScale) < 375 ? { flexBasis: '100%' } : undefined)}
         accessibilityLabel={listen + ' · ' + context} onPress={() => go('learning', { id: item.id, sub: 'listen' })} />}
-      <Button compact accent="quran" icon={BookOpen} label={read} variant={primary && !listening ? 'primary' : 'soft'}
+      <Button compact accent="quran" icon={BookOpen} label={read} variant={primary && !listening ? 'primary' : 'soft'} style={cell}
         accessibilityLabel={read + ' · ' + context} onPress={() => go('learning', { id: item.id })} />
-      <Button compact icon={Gamepad2} accent="games" label={play} variant="soft"
+      <Button compact icon={Gamepad2} accent="games" label={play} variant="soft" style={cell}
         accessibilityLabel={play + ' · ' + context} onPress={() => go('learning', { id: item.id, sub: 'games' })} />
+      {primary && completion}
     </Row>
-    {primary && completion}
     {children}
   </Stack>
 }
